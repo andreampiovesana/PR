@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Openindustry.it
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="stock_inventory_request_count_form_view" model="ir.ui.view">
+        <field name="name">stock.request.count.form.view count to zero</field>
+        <field name="model">stock.request.count</field>
+        <field
+            name="inherit_id"
+            ref="stock.stock_inventory_request_count_form_view"
+        />
+        <field name="arch" type="xml">
+            <field name="inventory_date" position="after">
+                <field name="set_count" widget="radio" />
+            </field>
+        </field>
+    </record>
+</odoo>
