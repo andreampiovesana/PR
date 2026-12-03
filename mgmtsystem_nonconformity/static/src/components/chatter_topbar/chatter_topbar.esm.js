@@ -1,9 +1,17 @@
 import {Chatter} from "@mail/chatter/web_portal_project/chatter";
+import {Thread} from "@mail/core/common/thread_model";
 import {patch} from "@web/core/utils/patch";
+
+patch(Thread.prototype, {
+    setup() {
+        super.setup(...arguments);
+        this.non_conformity_count = undefined;
+    },
+});
 
 patch(Chatter.prototype, {
     async onClickShowNonConformities() {
-        if (!this.state.thread.id) {
+        if (!this.threadId()) {
             const saved = await this.webChatterProps.saveRecord?.();
             if (!saved) {
                 return;

@@ -1,0 +1,156 @@
+# Moduli OCA che sono dipendenza dei moduli di /opt/odoo/18.0/addons_oi-18.0
+# (anche indiretta). Generato il 2026-12-03 con odoo20-OCA-PR-download.sh -g
+# Formato: repo modulo [numero_PR]  # nota
+# Il numero di PR va messo solo se la scelta automatica non va bene.
+
+OCA/account-closing             account_cutoff_base                              # usato da oi_setup_all, oi_setup_erp
+OCA/account-closing             account_cutoff_start_end_dates                   # usato da l10n_it_setup, oi_setup_all, oi_setup_erp
+OCA/account-closing             account_invoice_start_end_dates                  # usato da oi_account_move_start_end_dates, oi_setup_all, oi_setup_erp
+OCA/account-financial-reporting account_financial_report                         # usato da l10n_it_setup, oi_setup_all, oi_setup_erp
+OCA/account-financial-reporting account_tax_balance                              # usato da oi_delivery_note_invoice_out
+OCA/account-financial-reporting partner_statement                                # usato da oi_setup_all, oi_setup_erp
+OCA/account-financial-tools     account_fiscal_year                              # richiesto da l10n_it_asset_management
+OCA/account-financial-tools     account_move_name_sequence                       # usato da oi_setup_all, oi_setup_erp
+OCA/account-financial-tools     account_move_template                            # usato da oi_account_move, oi_setup_all, oi_setup_erp
+OCA/account-financial-tools     account_usability                                # usato da oi_setup_all, oi_setup_erp
+OCA/account-invoicing           account_invoice_fiscal_position_update           # usato da oi_setup_all, oi_setup_erp
+OCA/account-invoicing           account_invoice_pricelist                        # usato da oi_setup_all, oi_setup_erp
+OCA/account-payment             account_due_list                                 # usato da l10n_it_setup, oi_account_due_list_invoice, oi_setup_all, oi_setup_erp
+OCA/account-payment             account_payment_term_extension                   # usato da oi_account_payment, oi_setup_all
+OCA/account-reconcile           account_reconcile_model_oca                      # usato da oi_setup_all
+OCA/account-reconcile           account_reconcile_oca                            # usato da oi_setup_all, oi_setup_erp
+OCA/account-reconcile           account_statement_base                           # usato da oi_setup_all
+OCA/ai                          ai_oca_bridge                                    # richiesto da ai_oca_bridge_chatter
+OCA/ai                          ai_oca_bridge_chatter                            # usato da ai_oca_bridge_llm
+OCA/ai                          ai_tool                                          # usato da oi_mcp_agent
+OCA/bank-payment                account_payment_mode                             # richiesto da account_payment_partner
+OCA/bank-payment                account_payment_partner                          # usato da l10n_it_setup
+OCA/bank-statement-import       account_statement_import_base                    # usato da oi_setup_all
+OCA/bank-statement-import       account_statement_import_file                    # usato da oi_setup_all
+OCA/bank-statement-import       account_statement_import_sheet_file              # usato da oi_setup_all
+OCA/brand                       product_brand                                    # usato da oi_import_mrp_bom_scalar_xlsx, oi_kpi_stock, oi_product, oi_product_attribute, oi_sale_commission, oi_setup_all, oi_stock_usage_analysis, pricelist_brand
+OCA/calendar                    calendar_public_holiday                          # usato da oi_setup_all
+OCA/credit-control              account_credit_control                           # usato da oi_setup_all, oi_setup_erp
+OCA/crm                         crm_phonecall                                    # usato da oi_setup_all, oi_setup_erp
+OCA/currency                    currency_rate_update                             # richiesto da l10n_it_currency_rate_update_boi
+OCA/delivery-carrier            delivery_carrier_partner                         # usato da oi_setup_all
+OCA/dms                         dms                                              # usato da oi_setup_all, oi_setup_web
+OCA/dms                         dms_field                                        # usato da oi_setup_web
+OCA/geospatial                  web_leaflet_lib                                  # richiesto da web_view_leaflet_map
+OCA/geospatial                  web_view_leaflet_map                             # usato da oi_project
+OCA/helpdesk                    helpdesk_mgmt                                    # usato da oi_helpdesk, oi_setup_all
+OCA/helpdesk                    helpdesk_mgmt_project                            # usato da oi_setup_all
+OCA/helpdesk                    helpdesk_mgmt_sale                               # usato da oi_helpdesk, oi_setup_all
+OCA/helpdesk                    helpdesk_mgmt_timesheet                          # usato da oi_setup_all
+OCA/helpdesk                    helpdesk_product                                 # usato da oi_setup_all
+OCA/hr                          hr_employee_calendar_planning                    # usato da oi_hr, oi_hr_calendar_plan, oi_setup_all
+OCA/hr                          hr_employee_document                             # usato da oi_hr
+OCA/hr                          hr_employee_partner_external                     # usato da oi_hr, oi_setup_all
+OCA/hr-attendance               hr_attendance_reason                             # usato da oi_hr_attendance, oi_setup_all
+OCA/hr-attendance               hr_attendance_rfid                               # usato da oi_setup_all
+OCA/hr-holidays                 hr_holidays_public                               # usato da oi_setup_all
+OCA/knowledge                   document_knowledge                               # usato da oi_setup_all
+OCA/knowledge                   document_page                                    # usato da oi_setup_all
+OCA/l10n-italy                  l10n_it_abicab                                   # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_accompanying_invoice                     # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_account                                  # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_account_stamp                            # usato da l10n_it_setup, oi_report_layout
+OCA/l10n-italy                  l10n_it_account_vat_period_end_settlement        # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_appointment_code                         # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_asset_management                         # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_ateco                                    # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_bill_of_entry                            # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_central_journal_reportlab                # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_currency_rate_update_boi                 # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_delivery_note                            # usato da delivery_note_archive, l10n_it_setup, mrp_workorder_subcontracting_dn, oi_delivery_note, oi_delivery_note_invoice_out, oi_setup_all, oi_xlsx_delivery_note_label
+OCA/l10n-italy                  l10n_it_delivery_note_batch                      # usato da l10n_it_setup, oi_delivery_note, oi_setup_all, oi_stock_picking_batch_pack, oi_stock_picking_batch_package
+OCA/l10n-italy                  l10n_it_delivery_note_customer_code              # usato da oi_delivery_note_customerinfo
+OCA/l10n-italy                  l10n_it_delivery_note_order_link                 # usato da l10n_it_setup, oi_delivery_note, oi_setup_all
+OCA/l10n-italy                  l10n_it_edi_doi_extension                        # usato da l10n_it_setup, oi_setup_all
+OCA/l10n-italy                  l10n_it_edi_extension                            # usato da l10n_it_setup, oi_delivery_note_invoice_out, oi_import_account_csv, oi_l10n_it_edi_own_bank, oi_setup_all
+OCA/l10n-italy                  l10n_it_edi_related_document                     # usato da l10n_it_setup, oi_delivery_note_invoice_out
+OCA/l10n-italy                  l10n_it_financial_statement_eu                   # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_financial_statements_report              # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_intrastat                                # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_intrastat_statement                      # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_riba_oca                                 # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_vat_registries                           # usato da l10n_it_setup
+OCA/l10n-italy                  l10n_it_vat_settlement_communication             # usato da l10n_it_setup
+OCA/mail                        mail_composer_cc_bcc                             # usato da oi_mail_composer_cc_bcc, oi_sale_commission, oi_setup_all, oi_setup_web
+OCA/mail                        mail_debrand                                     # usato da oi_setup_all, oi_setup_web
+OCA/mail                        mail_optional_follower_notification              # usato da oi_setup_web
+OCA/management-system           document_page_mgmtsystem                         # richiesto da document_page_procedure
+OCA/management-system           document_page_procedure                          # richiesto da mgmtsystem_nonconformity
+OCA/management-system           mgmtsystem                                       # usato da oi_mgmtsystem
+OCA/management-system           mgmtsystem_action                                # richiesto da mgmtsystem_nonconformity
+OCA/management-system           mgmtsystem_nonconformity                         # usato da oi_mgmtsystem
+OCA/manufacture                 mrp_bom_attribute_match                          # usato da oi_mrp, oi_mrp_bom_semifinish, oi_sale_custom_product
+OCA/manufacture                 mrp_warehouse_calendar                           # usato da oi_mrp, oi_setup_all, oi_setup_erp
+OCA/manufacture                 quality_control_oca                              # usato da oi_setup_all, oi_setup_erp
+OCA/partner-contact             partner_contact_access_link                      # usato da oi_setup_all, oi_setup_web
+OCA/partner-contact             partner_contact_address_default                  # usato da oi_sale
+OCA/partner-contact             partner_external_map                             # usato da oi_setup_web
+OCA/partner-contact             partner_firstname                                # usato da oi_partner, oi_setup_all
+OCA/partner-contact             partner_manual_rank                              # usato da oi_partner, oi_setup_all, oi_setup_web
+OCA/partner-contact             partner_pricelist_search                         # usato da oi_product, oi_setup_all
+OCA/product-attribute           product_customerinfo                             # usato da oi_sale_customerinfo
+OCA/product-attribute           product_manufacturer                             # usato da oi_setup_all, oi_stock_usage_analysis
+OCA/product-attribute           product_packaging_level                          # usato da oi_product_packaging
+OCA/product-attribute           product_sequence                                 # usato da oi_import_product_xlsx, oi_import_supplierinfo_xlsx, oi_product, oi_product_sequence, oi_sale_custom_product
+OCA/product-attribute           product_state                                    # usato da oi_kpi_stock, oi_product, oi_setup_all, oi_stock_usage_analysis
+OCA/product-attribute           product_state_sale                               # usato da oi_setup_all
+OCA/product-attribute           product_state_stock_base                         # usato da oi_setup_all
+OCA/project                     project_timeline                                 # usato da oi_project_scheduling
+OCA/project                     project_timesheet_time_control                   # usato da oi_setup_all
+OCA/purchase-workflow           purchase_delivery_split_date                     # usato da oi_purchase, oi_setup_all
+OCA/purchase-workflow           purchase_order_archive                           # usato da oi_setup_all, oi_setup_erp
+OCA/purchase-workflow           purchase_order_type                              # usato da mrp_workorder_subcontracting, oi_purchase, oi_setup_all, oi_setup_erp
+OCA/queue                       queue_job                                        # richiesto da queue_job_cron
+OCA/queue                       queue_job_cron                                   # usato da oi_cron
+OCA/report-print-send           base_report_to_printer                           # usato da mrp_sale_plan_label, oi_sale_zebra_label, oi_setup_all, oi_setup_web, oi_stock_picking_package
+OCA/reporting-engine            report_csv                                       # usato da oi_setup_web, oi_stock_tick
+OCA/reporting-engine            report_xlsx                                      # usato da mrp_sale_plan_margin, mrp_sale_plan_multi_report, mrp_sale_plan_pack, mrp_sale_plan_progress, mrp_sale_plan_report, oi_hr_calendar_plan, oi_kpi_mrp, oi_kpi_purchase, oi_kpi_sale, oi_kpi_stock, oi_mgmtsystem, oi_mrp_log, oi_sale_commission, oi_sale_order_import_csv, oi_setup_all, oi_setup_web, oi_stock_usage_analysis, oi_xlsx_account_invoice, oi_xlsx_delivery_note, oi_xlsx_delivery_note_label, oi_xlsx_hr_employee, oi_xlsx_hr_timesheet, oi_xlsx_layout, oi_xlsx_mrp_bom, oi_xlsx_mrp_order, oi_xlsx_mrp_order_cost, oi_xlsx_mrp_production, oi_xlsx_mrp_routing, oi_xlsx_mrp_sale_plan_subcontract, oi_xlsx_mrp_workcenter_workload, oi_xlsx_partner, oi_xlsx_pricelist, oi_xlsx_product, oi_xlsx_purchase_label, oi_xlsx_purchase_order, oi_xlsx_sale_order, oi_xlsx_stock_inventory, oi_xlsx_stock_lot, oi_xlsx_stock_orderpoint, oi_xlsx_stock_packing_list, oi_xlsx_stock_picking, oi_xlsx_stock_quant, report_xlsx_pdf
+OCA/reporting-engine            report_xlsx_helper                               # usato da oi_setup_all
+OCA/reporting-engine            report_xml                                       # usato da oi_setup_all, oi_setup_web
+OCA/sale-workflow               sale_cancel_reason                               # usato da oi_sale, oi_setup_all
+OCA/sale-workflow               sale_mrp_bom                                     # usato da oi_sale_custom_product
+OCA/sale-workflow               sale_order_archive                               # usato da oi_setup_all, oi_setup_erp
+OCA/sale-workflow               sale_order_line_date                             # usato da oi_sale, oi_sale_draft_date, oi_setup_all
+OCA/sale-workflow               sale_order_lot_selection                         # usato da oi_setup_all
+OCA/sale-workflow               sale_order_type                                  # usato da oi_sale, oi_sale_order_import_csv, oi_setup_all, oi_setup_erp
+OCA/server-auth                 auth_session_timeout                             # usato da oi_mobile_token_access
+OCA/server-brand                disable_odoo_online                              # usato da oi_setup_all, oi_setup_web
+OCA/server-brand                portal_odoo_debranding                           # usato da oi_setup_all, oi_setup_web
+OCA/server-brand                remove_odoo_enterprise                           # usato da oi_setup_web
+OCA/server-tools                auditlog                                         # usato da oi_setup_all, oi_setup_web
+OCA/server-tools                auto_backup                                      # usato da oi_setup_all
+OCA/server-ux                   base_menu_visibility_restriction                 # usato da oi_setup_all, oi_setup_web
+OCA/server-ux                   date_range                                       # usato da l10n_it_setup, oi_setup_all, oi_setup_web
+OCA/server-ux                   server_action_mass_edit                          # usato da oi_setup_all, oi_setup_web
+OCA/stock-logistics-request     stock_request                                    # usato da oi_setup_all
+OCA/stock-logistics-request     stock_request_kanban                             # usato da oi_import_product_kanban_csv, oi_setup_all, oi_stock_request_kanban
+OCA/stock-logistics-request     stock_request_mrp                                # usato da oi_setup_all
+OCA/stock-logistics-request     stock_request_purchase                           # usato da oi_setup_all
+OCA/stock-logistics-warehouse   stock_demand_estimate                            # usato da oi_mrp_availability, oi_stock_forecast
+OCA/stock-logistics-warehouse   stock_inventory                                  # usato da oi_mobile_stock_tick, oi_setup_all, oi_setup_erp, oi_stock_inventory, oi_stock_log, oi_stock_tick
+OCA/stock-logistics-warehouse   stock_warehouse_calendar                         # usato da oi_setup_all, oi_setup_erp, oi_stock
+OCA/stock-logistics-workflow    product_customerinfo_picking                     # usato da oi_delivery_note_customerinfo
+OCA/stock-logistics-workflow    stock_picking_back2draft                         # usato da oi_setup_all, oi_setup_erp, oi_stock, oi_stock_picking_force_delete
+OCA/stock-logistics-workflow    stock_picking_batch_extended                     # usato da oi_setup_all, stock_picking_archive
+OCA/stock-logistics-workflow    stock_picking_purchase_order_link                # usato da oi_setup_all, oi_setup_erp
+OCA/stock-logistics-workflow    stock_picking_sale_order_link                    # usato da oi_setup_all, oi_setup_erp
+OCA/stock-logistics-workflow    stock_production_lot_active                      # usato da oi_setup_all
+OCA/stock-logistics-workflow    stock_restrict_lot                               # usato da oi_setup_all
+OCA/timesheet                   hr_timesheet_begin_end                           # usato da oi_hr_timesheet, oi_import_hr_timesheet_xlsx
+OCA/web                         web_chatter_position                             # usato da oi_setup_all, oi_setup_web
+OCA/web                         web_company_color                                # usato da oi_setup_all, oi_setup_web
+OCA/web                         web_dialog_size                                  # usato da oi_setup_all, oi_setup_web
+OCA/web                         web_group_expand                                 # usato da oi_setup_all, oi_setup_web
+OCA/web                         web_refresher                                    # usato da oi_setup_all, oi_setup_web
+OCA/web                         web_remember_tree_column_width                   # usato da oi_setup_all, oi_setup_web
+OCA/web                         web_responsive                                   # usato da oi_setup_all, oi_setup_web, oi_web_menu
+OCA/web                         web_search_with_and                              # usato da oi_setup_all, oi_setup_web
+OCA/web                         web_theme_classic                                # usato da oi_setup_all, oi_setup_web
+OCA/web                         web_timeline                                     # usato da mrp_sale_plan_timeline
+OCA/web                         web_tree_many2one_clickable                      # usato da oi_setup_all, oi_setup_web
+OCA/website                     website_odoo_debranding                          # usato da oi_setup_all, oi_setup_web

@@ -12,10 +12,10 @@
     "depends": ["base"],
     "data": [
         "security/mgmtsystem_security.xml",
+        "security/ir.access.csv",
         "views/menus.xml",
         "views/mgmtsystem_system.xml",
         "views/res_config.xml",
-        "security/ir.access.csv",
     ],
     "application": True,
 }

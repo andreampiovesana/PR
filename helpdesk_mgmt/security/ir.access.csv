@@ -3,9 +3,15 @@ helpdesk_ticket_user_rule,All Tickets,helpdesk.ticket,helpdesk_mgmt.group_helpde
 helpdesk_ticket_user_rule_1,All Tickets,helpdesk.ticket,helpdesk_mgmt.group_helpdesk_user,cru,
 helpdesk_ticket_personal_rule,Personal Tickets,helpdesk.ticket,helpdesk_mgmt.group_helpdesk_user_own,cru,"[""|"", ('user_id', '=', user.id), '&', ('user_id','=',False), ('team_id', 'in', user.helpdesk_team_ids.ids)]"
 helpdesk_ticket_team_rule,Team Tickets,helpdesk.ticket,helpdesk_mgmt.group_helpdesk_user_team,cru,"['|',('team_id','in',user.helpdesk_team_ids.ids),('team_id','=',False)]"
-helpdesk_ticket_rule_internal_user,Internal Tickets,helpdesk.ticket,helpdesk_mgmt.group_helpdesk_user_own,cru,"['|', ('partner_id', '=', user.partner_id.id), ('message_partner_ids','=',user.partner_id.id)]"
-helpdesk_ticket_rule_portal,Portal Personal Tickets,helpdesk.ticket,base.group_portal,r,"['|', ('partner_id', 'child_of', [user.commercial_partner_id.id]), ('message_partner_ids','child_of',[user.commercial_partner_id.id])]"
-helpdesk_ticket_rule_internal_user_1,Internal Tickets,helpdesk.ticket,base.group_user,r,"['|', ('partner_id', '=', user.partner_id.id), ('message_partner_ids','=',user.partner_id.id)]"
+helpdesk_ticket_rule_internal_user,Internal Tickets,helpdesk.ticket,helpdesk_mgmt.group_helpdesk_user_own,cru,"['|',
+                ('partner_id', '=', user.partner_id.id),
+                ('message_partner_ids','=',user.partner_id.id)]"
+helpdesk_ticket_rule_portal,Portal Personal Tickets,helpdesk.ticket,base.group_portal,r,"['|',
+                ('partner_id', 'child_of', [user.commercial_partner_id.id]),
+                ('message_partner_ids','child_of',[user.commercial_partner_id.id])]"
+helpdesk_ticket_rule_internal_user_1,Internal Tickets,helpdesk.ticket,base.group_user,r,"['|',
+                ('partner_id', '=', user.partner_id.id),
+                ('message_partner_ids','=',user.partner_id.id)]"
 helpdesk_ticket_comp_rule,Helpdesk Ticket Company Rule,helpdesk.ticket,,crud,"[('company_id', 'in', company_ids + [False])]"
 access_helpdesk_ticket_stage_manager,helpdesk.ticket.stage.manager,helpdesk.ticket.stage,helpdesk_mgmt.group_helpdesk_manager,crud,
 access_helpdesk_ticket_stage_user,helpdesk.ticket.stage.user,helpdesk.ticket.stage,base.group_user,r,

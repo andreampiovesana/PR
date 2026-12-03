@@ -32,8 +32,8 @@ class AccountAnalyticLine(models.Model):
                     )
                 )
             hours = (stop - start).seconds / 3600
-            uom_hour = self.env.ref("uom.product_uom_hour")
-            if hours and uom_hour.compare(hours, line.unit_amount):
+            hour_uom = self.env.ref("uom.product_uom_hour")
+            if hours and hour_uom.compare(hours, line.unit_amount):
                 raise exceptions.ValidationError(
                     self.env._(
                         "The duration (%(html_unit_amount)s) must be equal to "

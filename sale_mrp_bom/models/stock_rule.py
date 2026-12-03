@@ -1,5 +1,5 @@
-# Copyright 2025 360ERP (<https://www.360erp.com>)
-# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl.html).
+# Copyright 2026 ForgeFlow, S.L.
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 from odoo import api, models
 
@@ -23,11 +23,11 @@ class StockRule(models.Model):
         """
         # Collect unique sale_line_ids from procurements that have them
         sale_line_ids = list(
-            set(
+            {
                 p.values.get("sale_line_id")
                 for p in procurements
                 if p.values.get("sale_line_id")
-            )
+            }
         )
 
         # Pre-fetch sale lines and create a mapping for quick access
@@ -41,15 +41,17 @@ class StockRule(models.Model):
 
             bom_kit = (
                 sale_line.bom_id.filtered(
-                    lambda bm, pr=procurement: bm.type == "phantom"
-                    and (
-                        # If BoM has product_id, match the procurement's product_id
-                        (bm.product_id and bm.product_id == pr.product_id)
-                        or
-                        # Otherwise (if BoM has no product_id), match the template_id
-                        (
-                            not bm.product_id
-                            and bm.product_tmpl_id == pr.product_id.product_tmpl_id
+                    lambda bm, pr=procurement: (
+                        bm.type == "phantom"
+                        and (
+                            # If BoM has product_id, match the procurement's product_id
+                            (bm.product_id and bm.product_id == pr.product_id)
+                            or
+                            # Otherwise (BoM without product_id), match the template_id
+                            (
+                                not bm.product_id
+                                and bm.product_tmpl_id == pr.product_id.product_tmpl_id
+                            )
                         )
                     )
                 )

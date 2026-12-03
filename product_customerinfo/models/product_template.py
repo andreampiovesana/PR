@@ -14,13 +14,11 @@ class ProductTemplate(models.Model):
     customer_ids = fields.One2many(
         comodel_name="product.customerinfo",
         inverse_name="product_tmpl_id",
-        string="Customer",
     )
 
     variant_customer_ids = fields.One2many(
         comodel_name="product.customerinfo",
         inverse_name="product_tmpl_id",
-        string="Variant Customer",
     )
 
     @api.depends_context("display_default_code", "company_id", "partner_id")
@@ -40,7 +38,7 @@ class ProductTemplate(models.Model):
         ]
         company_id = self.env.context.get("company_id")
 
-        # all user don't have access to seller and partner
+        # all users don't have access to seller and partner
         # check access and use superuser
         self.check_access("read")
 
@@ -48,13 +46,16 @@ class ProductTemplate(models.Model):
         supplier_info_by_template = {}
         if partner_ids:
             # prefetch the fields used by the `display_name`
-            domain = [
-                ("product_tmpl_id", "in", product_template_ids),
-                ("product_id", "=", False),
-                ("partner_id", "in", partner_ids),
-            ]
+            domain = Domain.AND(
+                [
+                    Domain("product_tmpl_id", "in", product_template_ids),
+                    Domain("product_id", "=", False),
+                    Domain("partner_id", "in", partner_ids),
+                ]
+            )
             if company_id:
-                domain.append(("company_id", "in", [company_id, False]))
+                domain &= Domain("company_id", "in", [company_id, False])
+
             supplier_info = (
                 self.env["product.customerinfo"]
                 .sudo()
@@ -87,7 +88,8 @@ class ProductTemplate(models.Model):
 
     @api.model
     def name_search(self, name="", domain=None, operator="ilike", limit=100):
-        res = super().name_search(name, domain=domain, operator=operator, limit=limit)
+        res = super().name_search(name, domain, operator, limit)
+        domain = Domain(domain or Domain.TRUE)
         res_ids_len = len(res)
         if (
             not name
@@ -100,8 +102,9 @@ class ProductTemplate(models.Model):
         customer_domain = self.env["product.customerinfo"]._get_name_search_domain(
             self.env.context.get("partner_id"), operator, name
         )
-        match_domain = [("customer_ids", "any", customer_domain)]
         products = self.search_fetch(
-            Domain.AND([domain or [], match_domain]), ["display_name"], limit=limit
+            Domain("customer_ids", "any", customer_domain) & domain,
+            ["display_name"],
+            limit=limit,
         )
         return res + [(product.id, product.display_name) for product in products.sudo()]

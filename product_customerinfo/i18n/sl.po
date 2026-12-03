@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 8.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2016-11-03 10:07+0000\n"
-"PO-Revision-Date: 2026-06-07 19:46+0000\n"
+"PO-Revision-Date: 2026-07-25 06:14+0000\n"
 "Last-Translator: Matjaz Mozetic <matjaz@luxim.si>\n"
 "Language-Team: Slovenian (https://www.transifex.com/oca/teams/23907/sl/)\n"
 "Language: sl\n"
@@ -213,7 +213,6 @@ msgid "Other Information"
 msgstr "Drugi podatki"
 
 #. module: product_customerinfo
-#: model:ir.model.fields.selection,name:product_customerinfo.selection__product_pricelist_assortment_item__base__partner
 #: model:ir.model.fields.selection,name:product_customerinfo.selection__product_pricelist_item__base__partner
 msgid "Partner Prices on the product form"
 msgstr "Partnerjeve cene na obrazcu proizvoda"
@@ -388,8 +387,12 @@ msgstr "do"
 #~ msgid "[('type','=','supplier')]"
 #~ msgstr "[('type','=','supplier')]"
 
-#~ msgid "{'default_search_type':'supplier','default_type':'supplier','default_product_tmpl_id':id}"
-#~ msgstr "{'default_search_type':'supplier','default_type':'supplier','default_product_tmpl_id':id}"
+#~ msgid ""
+#~ "{'default_search_type':'supplier','default_type':'supplier','default_product_tmpl_id':"
+#~ "id}"
+#~ msgstr ""
+#~ "{'default_search_type':'supplier','default_type':'supplier','default_product_tmpl_id':"
+#~ "id}"
 
 #~ msgid "{'select_type': type}"
 #~ msgstr "{'select_type': type}"

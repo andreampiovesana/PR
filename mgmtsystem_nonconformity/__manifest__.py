@@ -9,6 +9,8 @@
     "category": "Management Systems",
     "depends": ["mgmtsystem_action", "document_page_procedure"],
     "data": [
+        "security/ir.access.csv",
+        "security/mgmtsystem_nonconformity_security.xml",
         "views/mgmtsystem_nonconformity.xml",
         "views/mgmtsystem_origin.xml",
         "views/mgmtsystem_cause.xml",
@@ -22,7 +24,6 @@
         "data/mgmtsystem_nonconformity_stage.xml",
         "data/mail_message_subtype.xml",
         "reports/mgmtsystem_nonconformity_report.xml",
-        "security/ir.access.csv",
     ],
     "demo": [
         "demo/mgmtsystem_nonconformity_origin.xml",

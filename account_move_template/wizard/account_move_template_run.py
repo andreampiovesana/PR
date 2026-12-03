@@ -31,7 +31,7 @@ class AccountMoveTemplateRun(models.TransientModel):
         domain=["|", ("parent_id", "=", False), ("is_company", "=", True)],
     )
     date = fields.Date(required=True, default=fields.Date.context_today)
-    journal_id = fields.Many2one("account.journal", string="Journal", readonly=True)
+    journal_id = fields.Many2one("account.journal", readonly=True)
     ref = fields.Char(string="Reference")
     line_ids = fields.One2many(
         "account.move.template.line.run", "wizard_id", string="Lines"
@@ -95,7 +95,7 @@ Valid dictionary to overwrite template lines:
         # Overwrite self.line_ids to show overwrite values
         self._overwrite_line(overwrite_vals)
         # Pass context furtner to generate_move function, only readonly field
-        for key in overwrite_vals.keys():
+        for key in overwrite_vals:
             overwrite_vals[key].pop("amount", None)
         result["context"] = dict(result.get("context", {}), overwrite=overwrite_vals)
         return result
@@ -133,8 +133,8 @@ Valid dictionary to overwrite template lines:
                 raise ValidationError(
                     self.env._("Valid fields to overwrite are %s", valid_keys)
                 )
-        except ValidationError as e:
-            raise e
+        except ValidationError:
+            raise
         except Exception as e:
             msg = """
     valid_dict = {
@@ -154,9 +154,7 @@ Valid dictionary to overwrite template lines:
     def _safe_vals(self, model, vals):
         obj = self.env[model]
         copy_vals = vals.copy()
-        invalid_keys = list(
-            set(list(vals.keys())) - set(list(dict(obj._fields).keys()))
-        )
+        invalid_keys = list(set(vals) - set(obj._fields))
         for key in invalid_keys:
             copy_vals.pop(key)
         return copy_vals
@@ -176,7 +174,7 @@ Valid dictionary to overwrite template lines:
             sequence2amount[wizard_line.sequence] = wizard_line.amount
         company_cur = self.company_id.currency_id
         self.template_id.compute_lines(sequence2amount)
-        if all([company_cur.is_zero(x) for x in sequence2amount.values()]):
+        if all(company_cur.is_zero(x) for x in sequence2amount.values()):
             raise UserError(self.env._("Debit and credit of all lines are null."))
         move_vals = self._prepare_move()
         for line in self.template_id.line_ids:
@@ -290,7 +288,7 @@ class AccountMoveTemplateLineRun(models.TransientModel):
     tax_line_id = fields.Many2one(
         "account.tax", string="Originator Tax", ondelete="restrict", readonly=True
     )
-    partner_id = fields.Many2one("res.partner", readonly=True, string="Partner")
+    partner_id = fields.Many2one("res.partner", readonly=True)
     payment_term_id = fields.Many2one(
         "account.payment.term", string="Payment Terms", readonly=True
     )
@@ -305,6 +303,5 @@ class AccountMoveTemplateLineRun(models.TransientModel):
     is_refund = fields.Boolean(string="Is a refund?", readonly=True)
     tax_repartition_line_id = fields.Many2one(
         "account.tax.repartition.line",
-        string="Tax Repartition Line",
         readonly=True,
     )

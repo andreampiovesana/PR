@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8" ?>
 <!-- Copyright 2015 AvanzOSC
      Copyright 2015-18 Tecnativa
      Copyright 2017-19 ForgeFlow
@@ -105,7 +106,6 @@
         </field>
     </record>
     <record id="product_template_form_view" model="ir.ui.view">
-        <field name="name">product.template.common.form</field>
         <field name="model">product.template</field>
         <field name="inherit_id" ref="product.product_template_form_view" />
         <field name="arch" type="xml">
@@ -136,7 +136,6 @@
         </field>
     </record>
     <record id="product_product_customer_info_form_view" model="ir.ui.view">
-        <field name="name">product.product.form</field>
         <field name="model">product.product</field>
         <field name="inherit_id" ref="product.product_normal_form_view" />
         <field name="arch" type="xml">
@@ -170,12 +169,12 @@
                 <filter
                     string="Active"
                     name="active"
-                    domain="['|', ('date_end', '=', False), ('date_end', '&gt;=', 'today -1d')]"
+                    domain="['|', ('date_end', '=', False), ('date_end', '&gt;=',  (context_today() - datetime.timedelta(days=1)).strftime('%Y-%m-%d'))]"
                 />
                 <filter
                     string="Archived"
                     name="archived"
-                    domain="[('date_end', '&lt;', 'today -1d')]"
+                    domain="[('date_end', '&lt;',  (context_today() - datetime.timedelta(days=1)).strftime('%Y-%m-%d'))]"
                 />
                 <group>
                     <filter

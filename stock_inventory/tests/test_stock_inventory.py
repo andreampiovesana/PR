@@ -1,17 +1,14 @@
 # Copyright 2022 ForgeFlow S.L
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tests.common import new_test_user
 
 from odoo.addons.base.tests.common import BaseCommon
 
 
 class TestStockInventory(BaseCommon):
-    _test_user_groups = (
-        "base.group_user",
-        "base.group_system",
-        "stock.group_stock_manager",
-    )
+    _test_user_groups = None
 
     def setUp(self):
         super().setUp()
@@ -58,14 +55,12 @@ class TestStockInventory(BaseCommon):
                 "company_id": self.env.company.id,
             }
         )
-        self.location_src = self.env.ref("stock.warehouse0").view_location_id
         self.location_dst = self.env.ref("stock.stock_location_customers")
 
         self.location1 = self.location_model.create(
             {
                 "name": "Location 1",
                 "usage": "internal",
-                "location_id": self.location_src.id,
             }
         )
         self.location2 = self.location_model.create(
@@ -113,6 +108,33 @@ class TestStockInventory(BaseCommon):
                 "location_id": self.location3.id,
             }
         )
+
+    def _create_category_hierarchy_with_quants(self):
+        child_categ = self.env["product.category"].create(
+            {"name": "Child", "parent_id": self.product_categ.id}
+        )
+        grandchild_categ = self.env["product.category"].create(
+            {"name": "Grandchild", "parent_id": child_categ.id}
+        )
+        product_fields = {"type": "consu", "is_storable": True}
+        product_child = self.env["product.product"].create(
+            {"name": "Product in Child", "categ_id": child_categ.id, **product_fields}
+        )
+        product_grandchild = self.env["product.product"].create(
+            {
+                "name": "Product in Grandchild",
+                "categ_id": grandchild_categ.id,
+                **product_fields,
+            }
+        )
+        quant_fields = {"quantity": 10.0, "location_id": self.location3.id}
+        quant_child = self.quant_model.create(
+            {"product_id": product_child.id, **quant_fields}
+        )
+        quant_grandchild = self.quant_model.create(
+            {"product_id": product_grandchild.id, **quant_fields}
+        )
+        return self.quant4, quant_child, quant_grandchild
 
     def test_01_all_locations(self):
         inventory1 = self.inventory_model.create(
@@ -598,3 +620,79 @@ class TestStockInventory(BaseCommon):
             ).current_inventory_id,
             inventory2,
         )
+
+    def test_14_category_include_subcategories_default(self):
+        quant_parent, quant_child, quant_grandchild = (
+            self._create_category_hierarchy_with_quants()
+        )
+        inventory = self.inventory_model.create(
+            {
+                "name": "Inventory_Test_Subcateg_Include",
+                "product_selection": "category",
+                "location_ids": [self.location3.id],
+                "exclude_sublocation": True,
+                "category_id": self.product_categ.id,
+            }
+        )
+        self.assertTrue(inventory.category_include_subcategories)
+        inventory.action_state_to_in_progress()
+        found_ids = set(inventory.stock_quant_ids.ids)
+        self.assertEqual(inventory.count_stock_quants, 3)
+        self.assertIn(quant_parent.id, found_ids)
+        self.assertIn(quant_child.id, found_ids)
+        self.assertIn(quant_grandchild.id, found_ids)
+
+    def test_15_category_exclude_subcategories(self):
+        quant_parent, quant_child, quant_grandchild = (
+            self._create_category_hierarchy_with_quants()
+        )
+        inventory = self.inventory_model.create(
+            {
+                "name": "Inventory_Test_Subcateg_Exclude",
+                "product_selection": "category",
+                "location_ids": [self.location3.id],
+                "exclude_sublocation": True,
+                "category_id": self.product_categ.id,
+                "category_include_subcategories": False,
+            }
+        )
+        inventory.action_state_to_in_progress()
+        found_ids = set(inventory.stock_quant_ids.ids)
+        self.assertEqual(inventory.count_stock_quants, 2)
+        self.assertIn(quant_parent.id, found_ids)
+        self.assertIn(quant_child.id, found_ids)
+        self.assertNotIn(quant_grandchild.id, found_ids)
+
+    def test_inventory_access_rights(self):
+        user = new_test_user(
+            self.env, login="inventory_user", groups="stock.group_stock_user"
+        )
+        manager = new_test_user(
+            self.env, login="inventory_manager", groups="stock.group_stock_manager"
+        )
+        inventory = self.inventory_model.with_user(user).create(
+            {"name": "Inventory access test"}
+        )
+        inventory.write({"name": "Updated inventory access test"})
+        self.assertEqual(inventory.read(["name"])[0]["name"], inventory.name)
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            inventory.unlink()
+        inventory.with_user(manager).unlink()
+
+    def test_inventory_multi_company_access(self):
+        user = new_test_user(
+            self.env, login="inventory_company_user", groups="stock.group_stock_user"
+        )
+        other_company = self.env["res.company"].create(
+            {"name": "Other inventory company"}
+        )
+        own_inventory = self.inventory_model.create({"name": "Own company inventory"})
+        other_inventory = self.inventory_model.create(
+            {"name": "Other company inventory", "company_id": other_company.id}
+        )
+        inventories = self.inventory_model.with_user(user).search(
+            [("id", "in", (own_inventory | other_inventory).ids)]
+        )
+        self.assertEqual(inventories.ids, own_inventory.ids)
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            other_inventory.with_user(user).write({"name": "Forbidden update"})

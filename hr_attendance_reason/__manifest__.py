@@ -12,23 +12,24 @@
     "installable": True,
     "depends": ["hr_attendance"],
     "data": [
+        "security/ir.access.csv",
         "views/hr_attendance_reason_view.xml",
         "views/hr_attendance_view.xml",
         "views/res_config_settings_view.xml",
-        'security/ir.access.csv',
     ],
     "demo": [
         "demo/hr_attendance_reason_demo.xml",
     ],
+    # backend gets only the systray select, the kiosk bundle gets only the kiosk screen
     "assets": {
         "web.assets_backend": [
-            "hr_attendance_reason/static/src/components/attendance_menu/*",
-            "hr_attendance_reason/static/src/scss/*",
+            "hr_attendance_reason/static/src/components/attendance_menu/**/*",
+            "hr_attendance_reason/static/src/scss/**/*",
         ],
         "hr_attendance.assets_public_attendance": [
-            "hr_attendance_reason/static/src/components/kiosk_reason/*",
-            "hr_attendance_reason/static/src/public_kiosk/*",
-            "hr_attendance_reason/static/src/scss/*",
+            "hr_attendance_reason/static/src/components/kiosk_reason/**/*",
+            "hr_attendance_reason/static/src/public_kiosk/**/*",
+            "hr_attendance_reason/static/src/scss/**/*",
         ],
     },
 }

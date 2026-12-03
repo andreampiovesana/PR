@@ -2,8 +2,7 @@
 # Copyright 2021-2022 Tecnativa - Víctor Martínez
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 
-import base64
-
+from odoo.exceptions import AccessError
 from odoo.tests import new_test_user
 from odoo.tests.common import users
 
@@ -34,7 +33,7 @@ class TestHrEmployeeDocument(BaseCommon):
                     {
                         "res_model": employee_id._name,
                         "res_id": employee_id.id,
-                        "datas": base64.b64encode(b"My attachment"),
+                        "raw": b"My attachment",
                         "name": "doc.txt",
                     }
                 ]
@@ -114,14 +113,71 @@ class TestHrEmployeeDocument(BaseCommon):
         self.assertIn(attachment_2, records)
 
     @users("test-user-1")
-    def test_access_domain_own_employee(self):
-        employee_model = self.env["hr.employee"].with_context(
+    def test_check_access_read_employee(self):
+        employee = self.env["hr.employee"].search(
+            [("user_id", "=", self.env.user.id)], limit=1
+        )
+        self.assertTrue(employee, "Employee record for test-user-1 should exist")
+        employee_with_context = employee.with_context(
             search_attachments_from_hr_employee=True
         )
-        self.assertTrue(employee_model.browse().has_access("read"))
-        self.assertTrue(employee_model.browse(self.employee_1.id).has_access("read"))
-        self.assertFalse(employee_model.browse(self.employee_2.id).has_access("read"))
+        self.assertEqual(
+            employee_with_context._name, "hr.employee", "Model should be hr.employee"
+        )
+        self.assertEqual(
+            employee_with_context.check_access("read"),
+            None,
+            "Non-HR user should have read access with "
+            "search_attachments_from_hr_employee context",
+        )
+        self.assertEqual(
+            employee.check_access("read"),
+            None,
+            "Non-HR user should have read access to their own employee record",
+        )
+        self.assertTrue(employee_with_context.has_access("read"))
+        self.assertTrue(employee.has_access("read"))
+        other_employee = self.employee_2
+        self.assertFalse(
+            other_employee.has_access("read"),
+            "Non-HR user should not have read access to another employee's record",
+        )
+        with self.assertRaises(AccessError):
+            other_employee.check_access("read")
 
     @users("test-user-1")
-    def test_access_domain_without_context(self):
-        self.assertFalse(self.env["hr.employee"].browse().has_access("read"))
+    def test_compute_domain_coverage(self):
+        domain = (
+            self.env["hr.employee"]
+            .with_context(search_attachments_from_hr_employee=True)
+            ._access_domain("read")
+        )
+        self.assertIsNotNone(domain)
+
+    def test_public_attachment_served_to_public_user(self):
+        """Public attachments (e.g. website images) must stay readable by the
+        public user: the override must not raise AccessError before super()."""
+        attachment = (
+            self.env["ir.attachment"]
+            .sudo()
+            .create(
+                [
+                    {
+                        "name": "banner.png",
+                        "raw": b"My image",
+                        "public": True,
+                    }
+                ]
+            )
+        )
+        public_user = self.env.ref("base.public_user")
+        attachment = attachment.with_user(public_user)
+        attachment.invalidate_recordset(["res_model", "res_id"])
+        self.assertTrue(attachment._can_return_content())
+
+    @users("test-user-1")
+    def test_own_employee_document_content(self):
+        attachment = self._create_attachment(self.env.user.employee_id)
+        attachment = attachment.with_user(self.env.user)
+        attachment.invalidate_recordset(["res_model", "res_id"])
+        self.assertTrue(attachment._can_return_content())

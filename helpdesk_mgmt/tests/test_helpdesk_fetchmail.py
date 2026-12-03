@@ -28,8 +28,6 @@ Integrator at Agrolait"""
 
 
 class TestHelpdeskFetchmail(TestHelpdeskTicketBase):
-    """ """
-
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -54,8 +52,9 @@ class TestHelpdeskFetchmail(TestHelpdeskTicketBase):
             save_original=False,
             strip_attachments=True,
         )
-        self.assertEqual(ticket._name, "helpdesk.ticket")
-        self.assertEqual(ticket.number[:2], "HT")
+        ticket_number = ticket.number
+        self.assertEqual(ticket_number[:2], "HT")
+        self.assertTrue(ticket.exists())
 
     def test_message_process(self):
         # keep a list of existing tickets

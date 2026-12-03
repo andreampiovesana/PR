@@ -8,7 +8,8 @@ from .base import MailInstalled
 
 class CompanyCase(TransactionCase):
     model = "res.partner"
-    context = {"default_is_company": True}
+    # Since Odoo 20.0, a partner is a company when it has a Tax ID
+    context = {"default_vat": "BE0477472701"}
 
     def test_computing_after_unlink(self):
         """Test what happens if recomputed after unlinking.
@@ -25,7 +26,7 @@ class CompanyCase(TransactionCase):
 
 
 class PersonCase(CompanyCase):
-    context = {"default_is_company": False}
+    context = {}
 
 
 class UserCase(CompanyCase, MailInstalled):
@@ -35,4 +36,4 @@ class UserCase(CompanyCase, MailInstalled):
     def test_computing_after_unlink(self):
         # Cannot create users if ``mail`` is installed
         if not self.mail_installed():
-            return super().test_computing_after_unlink()
+            return super().test_computing_after_unlink()  # pragma: no cover

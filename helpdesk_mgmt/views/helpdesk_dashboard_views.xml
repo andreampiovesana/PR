@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="helpdesk_ticket_kanban_view" model="ir.ui.view">
         <field name="name">helpdesk.ticket.team.kanban</field>
@@ -61,7 +61,7 @@
                                             type="action"
                                             context="{'search_default_open': 1}"
                                         >
-                                            <t t-out="record.todo_ticket_count.value" />
+                                            <field name="todo_ticket_count" />
                                             To Do
                                         </button>
                                     </div>
@@ -77,8 +77,8 @@
                                                 </a>
                                             </div>
                                             <div class="col-3">
-                                                <t
-                                                    t-out="record.todo_ticket_count_unassigned.value"
+                                                <field
+                                                    name="todo_ticket_count_unassigned"
                                                 />
                                             </div>
                                             <div class="col-9">
@@ -91,8 +91,8 @@
                                                 </a>
                                             </div>
                                             <div class="col-3">
-                                                <t
-                                                    t-out="record.todo_ticket_count_unattended.value"
+                                                <field
+                                                    name="todo_ticket_count_unattended"
                                                 />
                                             </div>
                                             <div class="col-9">
@@ -105,8 +105,8 @@
                                                 </a>
                                             </div>
                                             <div class="col-3">
-                                                <t
-                                                    t-out="record.todo_ticket_count_high_priority.value"
+                                                <field
+                                                    name="todo_ticket_count_high_priority"
                                                 />
                                             </div>
                                         </div>

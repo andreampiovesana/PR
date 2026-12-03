@@ -1,5 +1,5 @@
 # Copyright 2025 360ERP (https://www.360erp.com)
-# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 from odoo.tests.common import TransactionCase
 
@@ -38,15 +38,17 @@ class TestSalePhantomBomProcurementMultiLine(TransactionCase):
         )
         if not cls.mto_route.active:
             cls.mto_route.action_unarchive()
+        cls.mto_route.product_selectable = True
 
         # Products
+        cls.categ = cls.env["product.category"].create({"name": "Test Category"})
         cls.product_mtokit = cls.env["product.product"].create(
             [
                 {
                     "name": "MTOKIT",
                     "type": "consu",
                     "route_ids": [(6, 0, [cls.mto_route.id])],
-                    "categ_id": cls.env.ref("product.product_category_all").id,
+                    "categ_id": cls.categ.id,
                 }
             ]
         )
@@ -56,7 +58,7 @@ class TestSalePhantomBomProcurementMultiLine(TransactionCase):
                     "name": "MTOCOMP",
                     "type": "consu",
                     "route_ids": [],
-                    "categ_id": cls.env.ref("product.product_category_all").id,
+                    "categ_id": cls.categ.id,
                 }
             ]
         )
@@ -103,7 +105,9 @@ class TestSalePhantomBomProcurementMultiLine(TransactionCase):
             ]
         )
 
-        cls.partner = cls.env.ref("base.res_partner_2")  # Customer
+        cls.partner = cls.env["res.partner"].create(
+            {"name": "Test Customer"}
+        )  # Customer
         cls.warehouse = cls.env.ref("stock.warehouse0")
 
     def _create_sale_order(self, partner):
@@ -209,3 +213,13 @@ class TestSalePhantomBomProcurementMultiLine(TransactionCase):
             expected_total_qty,
             f"MTO_COMP: expected {expected_total_qty}, got {actual_total_move_qty}.",
         )
+
+    def test_phantom_bom_increase_qty_after_confirm(self):
+        """Increasing the qty of a confirmed line procures only the difference,
+        measured with the kit BoM of the line (not the product's default one)."""
+        so = self._create_sale_order(self.partner)
+        line = self._create_sale_order_line(so, self.product_mtokit, 3, self.bom_kit2)
+        so.action_confirm()
+        self.assertEqual(sum(line.move_ids.mapped("product_uom_qty")), 6)
+        line.product_uom_qty = 4
+        self.assertEqual(sum(line.move_ids.mapped("product_uom_qty")), 8)

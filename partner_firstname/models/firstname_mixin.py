@@ -8,8 +8,7 @@ from .. import exceptions
 class FirstNameMixin(models.AbstractModel):
     _name = "firstname.mixin"
     _description = (
-        "Manage common things needed for models"
-        " that have firstname / lastname fields."
+        "Manage common things needed for models that have firstname / lastname fields."
     )
 
     form_has_lastname_first = fields.Boolean(compute="_compute_form_has_lastname_first")
@@ -51,10 +50,13 @@ class FirstNameMixin(models.AbstractModel):
         ) and "name" not in fields_list:
             fields_list.append("name")
         result = super().default_get(fields_list)
+        if self.env.context.get("partner_firstname_guessing_is_company"):
+            # Defaults of the record built by ``_get_is_company_from_vals``
+            return result
 
         inverted = self._get_inverse_name(
             self._get_whitespace_cleaned_name(result.get("name", "")),
-            result.get("is_company", False),
+            self._get_is_company_from_vals(result),
         )
 
         for field in list(inverted.keys()):
@@ -62,6 +64,11 @@ class FirstNameMixin(models.AbstractModel):
                 result[field] = inverted.get(field)
 
         return result
+
+    @api.model
+    def _get_is_company_from_vals(self, vals):
+        """Return whether the record built from ``vals`` is a company."""
+        return bool(vals.get("is_company"))
 
     @api.model
     def _get_names_order(self):
@@ -109,6 +116,8 @@ class FirstNameMixin(models.AbstractModel):
         """Compute the 'name' field according to splitted data.
         You can override this method to change the order of lastname and
         firstname the computed name"""
+        if not (lastname or firstname):
+            return False
         order = self._get_names_order()
         if order == "last_first_comma":
             return ", ".join(p for p in (lastname, firstname) if p)
@@ -157,14 +166,22 @@ class FirstNameMixin(models.AbstractModel):
         """Method to check if any name fields are in `vals`."""
         return vals.get("firstname") or vals.get("lastname")
 
-    @api.constrains("name", "firstname", "lastname")
-    def _check_name(self):
-        """Ensure that name, firstname and lastname are correctly set
-        depending on the configuration and on the type of the record."""
+    @api.constrains("firstname", "lastname")
+    def _check_firstname_lastname(self):
+        """Ensure that firstname and lastname are correctly set
+        depending on the configuration and on the type of the record.
+
+        Records loaded from the data files of a module are exempt: the module
+        declaring them cannot know about this one, so one that creates a partner
+        passing only ``name`` would abort the whole registry load. See the note
+        about ``mail`` in ``res_partner._inverse_name`` for an earlier instance
+        of the same clash.
+        """
+        if self.env.context.get("install_mode"):
+            return  # pragma: no cover
         for record in self:
             if any(
                 [
-                    record.is_company and not record.name,
                     record.firstname_required and not record.firstname,
                     record.lastname_required and not record.lastname,
                 ]

@@ -20,5 +20,7 @@
 - Bjorn Billen \<<bjorn.billen@dynapps.be>\>
 - Aion Tech \<<https://aiontech.company/>\>:
   - Simone Rubino \<<simone.rubino@aion-tech.it>\>
-- Stesi Consulting srl \<<https://stesi.consulting/>\>:
-  - Michele Di Croce \<<dicroce.m@stesi.consulting>\>
+- [Digiteasy](https://www.digiteasy.at/)
+  - Alvaro Estebanez
+- [Adgents](https://github.com/adgents):
+  - Vincent Garcies \<<vincent.garcies@gmail.com>\>

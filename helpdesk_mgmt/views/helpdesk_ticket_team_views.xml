@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="view_helpdesk_ticket_team_search" model="ir.ui.view">
         <field name="name">helpdesk.ticket.team.search</field>
@@ -89,7 +89,7 @@
                                     />
                                     </div>
                                     <button
-                                        icon="oi-arrow-right"
+                                        icon="arrow_forward"
                                         type="action"
                                         name="%(base_setup.action_general_configuration)d"
                                         string="Choose or configure a custom domain"

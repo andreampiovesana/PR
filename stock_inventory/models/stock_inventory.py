@@ -7,9 +7,7 @@ class InventoryAdjustmentsGroup(models.Model):
     _name = "stock.inventory"
     _description = "Inventory Adjustment Group"
     _order = "date desc, id desc"
-    _inherit = [
-        "mail.thread",
-    ]
+    _inherit = "mail.thread"
 
     name = fields.Char(
         required=True,
@@ -44,7 +42,6 @@ class InventoryAdjustmentsGroup(models.Model):
 
     owner_id = fields.Many2one(
         "res.partner",
-        "Owner",
         help="This is the owner of the inventory adjustment",
         readonly=True,
     )
@@ -88,6 +85,13 @@ class InventoryAdjustmentsGroup(models.Model):
         "product.category",
         string="Product Category",
         readonly=True,
+    )
+
+    category_include_subcategories = fields.Boolean(
+        string="Include Subcategories",
+        default=True,
+        help="If enabled, products from subcategories of the selected category "
+        "will be included in the inventory adjustment.",
     )
 
     lot_ids = fields.Many2many(
@@ -135,7 +139,6 @@ class InventoryAdjustmentsGroup(models.Model):
         comodel_name="product.product",
         compute="_compute_products_under_review_ids",
         search="_search_products_under_review_ids",
-        string="Products Under Review",
         relation="stock_inventory_product_review_rel",
     )
 
@@ -178,15 +181,13 @@ class InventoryAdjustmentsGroup(models.Model):
 
     @api.depends("stock_move_ids")
     def _compute_count_stock_moves(self):
-        group_fname = "inventory_adjustment_id"
-        group_data = self.env["stock.move.line"]._read_group(
-            [
-                (group_fname, "in", self.ids),
-            ],
-            [group_fname],
-            ["__count"],
+        field_name = "inventory_adjustment_id"
+        result = self.env["stock.move.line"]._read_group(
+            domain=[(field_name, "in", self.ids)],
+            groupby=[field_name],
+            aggregates=[f"{field_name}:count"],
         )
-        data_by_adj_id = {adjustment.id: count for adjustment, count in group_data}
+        data_by_adj_id = {rec.id: cnt for rec, cnt in result}
         for rec in self:
             rec.count_stock_moves = data_by_adj_id.get(rec.id, 0)
 
@@ -226,9 +227,7 @@ class InventoryAdjustmentsGroup(models.Model):
 
     def _get_domain_manual_quants(self, base_domain):
         self.ensure_one()
-        return Domain.AND(
-            [base_domain, [("product_id", "in", self.product_ids.ids)]]
-        )
+        return Domain.AND([base_domain, [("product_id", "in", self.product_ids.ids)]])
 
     def _get_domain_one_quant(self, base_domain):
         self.ensure_one()
@@ -255,16 +254,15 @@ class InventoryAdjustmentsGroup(models.Model):
 
     def _get_domain_category_quants(self, base_domain):
         self.ensure_one()
-        return Domain.AND(
-            [
-                base_domain,
-                [
-                    "|",
-                    ("product_id.categ_id", "=", self.category_id.id),
-                    ("product_id.categ_id", "in", self.category_id.child_id.ids),
-                ],
+        if self.category_include_subcategories:
+            categ_domain = [("product_id.categ_id", "child_of", self.category_id.id)]
+        else:
+            categ_domain = [
+                "|",
+                ("product_id.categ_id", "=", self.category_id.id),
+                ("product_id.categ_id", "in", self.category_id.child_id.ids),
             ]
-        )
+        return Domain.AND([base_domain, categ_domain])
 
     def refresh_stock_quant_ids(self):
         for rec in self:
@@ -326,7 +324,6 @@ class InventoryAdjustmentsGroup(models.Model):
                 "current_inventory_id": self.id,
             }
         )
-        return
 
     def action_state_to_done(self):
         self.ensure_one()
@@ -341,13 +338,11 @@ class InventoryAdjustmentsGroup(models.Model):
                 "current_inventory_id": False,
             }
         )
-        return
 
     def action_auto_state_to_done(self):
         self.ensure_one()
         if not any(self.stock_quant_ids.filtered(lambda sq: sq.to_do)):
             self.action_state_to_done()
-        return
 
     def action_state_to_draft(self):
         self.ensure_one()
@@ -363,7 +358,6 @@ class InventoryAdjustmentsGroup(models.Model):
             }
         )
         self.stock_quant_ids = None
-        return
 
     def action_state_to_cancel(self):
         self.ensure_one()
@@ -472,7 +466,7 @@ class InventoryAdjustmentsGroup(models.Model):
     def unlink(self):
         for adjustment in self:
             if adjustment.state != "draft":
-                raise UserError(
+                raise UserError(  # pylint: disable=E8140
                     self.env._(
                         "You can only delete inventory adjustments groups in"
                         " draft state."

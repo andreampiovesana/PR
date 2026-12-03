@@ -1,6 +1,7 @@
 import time
 
-from odoo.tests import Form
+from odoo import tools
+from odoo.tests import Form, RecordCapturer
 
 from .common import TestHelpdeskTicketBase
 
@@ -132,20 +133,30 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
             "body": "This the body",
             "date": "2021-10-10",
         }
-        try:
-            t = Ticket.message_new(msg_dict)
-        except Exception as error:
-            self.fail(f"{type(error)}: {error}")
+        t = Ticket.message_new(msg_dict)
         self.assertEqual(t.name, title, "The ticket should have the correct title.")
+        self.assertEqual(t.email_cc, "sally@example.com")
 
         title = "New title"
         update_vals = {"name": title}
-        try:
-            t.message_update(msg_dict, update_vals)
-        except Exception as error:
-            self.fail(f"{type(error)}: {error}")
+        t.message_update(msg_dict, update_vals)
         self.assertEqual(
             t.name, title, "The ticket should have the correct (new) title."
+        )
+
+    def test_message_update_preserves_and_suggests_cc(self):
+        ticket = self.ticket
+        ticket.email_cc = "Sally <sally@example.com>"
+        ticket.message_update({"cc": "BOB@example.com, sally@example.com"})
+        self.assertEqual(
+            set(tools.email_split(ticket.email_cc)),
+            {"sally@example.com", "bob@example.com"},
+        )
+        recipients = ticket._message_add_suggested_recipients()[ticket.id]
+        self.assertTrue(
+            {"sally@example.com", "bob@example.com"}.issubset(
+                set(tools.email_split(", ".join(recipients["email_to_lst"])))
+            )
         )
 
     def test_ticket_with_team_stage(self):
@@ -266,3 +277,40 @@ class TestHelpdeskTicket(TestHelpdeskTicketBase):
         ticket_form.name = "Test Ticket"
         ticket_form.description = "It does not work on my machine"
         self.assertTrue(ticket_form.save())
+
+    def test_mail_template_stage_changed(self):
+        """The stage changed template addresses the email recipient."""
+        # Arrange
+        template = self.env.ref("helpdesk_mgmt.changed_stage_template")
+        stage = self.env.ref("helpdesk_mgmt.helpdesk_ticket_stage_in_progress")
+        stage.mail_template_id = template
+        customer_id = self.env["res.partner"].name_create("Test Customer")[0]
+        no_contact_ticket = self.ticket.with_context(
+            mail_notrack=False,
+            tracking_disable=False,
+        ).copy()
+        partner_id_ticket = no_contact_ticket.copy(default={"partner_id": customer_id})
+        partner_name_ticket = no_contact_ticket.copy(
+            default={"partner_name": "Customer name"}
+        )
+        tickets = no_contact_ticket | partner_id_ticket | partner_name_ticket
+        # Act
+        with RecordCapturer(self.env["mail.mail"], []) as capture_emails:
+            tickets.stage_id = stage
+            # Emails are sent in a precommit hook,
+            # that in tests is usually not executed
+            self.env.cr.precommit.run()
+        # Assert
+        emails = capture_emails.records
+        expected_greetings = {
+            no_contact_ticket: "Hello ,",
+            partner_id_ticket: f"Hello {partner_id_ticket.partner_id.name}",
+            partner_name_ticket: f"Hello {partner_name_ticket.partner_name}",
+        }
+        for ticket, expected_greeting in expected_greetings.items():
+            greeting_email = emails.filtered(
+                lambda email, record=ticket: (
+                    email.res_id == record.id and email.model == record._name
+                )
+            )
+            self.assertIn(expected_greeting, greeting_email.body_html)

@@ -14,16 +14,14 @@ class StockQuant(models.Model):
     )
     current_inventory_id = fields.Many2one(
         "stock.inventory",
-        string="Current Inventory",
         store=True,
     )
 
     def _apply_inventory(self, date=None):
-        res = super()._apply_inventory(date=date)
+        res = super()._apply_inventory(date)
         record_moves = self.env["stock.move.line"]
-        adjustments_to_process = self.env["stock.inventory"]
-
-        for rec in self.filtered("current_inventory_id"):
+        adjustment = self.env["stock.inventory"].browse()
+        for rec in self:
             adjustment = rec.current_inventory_id
             moves = record_moves.search(
                 [
@@ -35,9 +33,11 @@ class StockQuant(models.Model):
                 ],
                 order="create_date asc",
             ).filtered(
-                lambda x, rec=rec: not x.company_id.id
-                or not rec.company_id.id
-                or rec.company_id.id == x.company_id.id
+                lambda x, rec=rec: (
+                    not x.company_id.id
+                    or not rec.company_id.id
+                    or rec.company_id.id == x.company_id.id
+                )
             )
             if len(moves) == 0:
                 raise ValueError(self.env._("No move lines have been created"))
@@ -56,11 +56,8 @@ class StockQuant(models.Model):
             )
             rec.to_do = False
             rec.current_inventory_id = False
-            adjustments_to_process |= adjustment
-
-        if adjustments_to_process and self.env.company.stock_inventory_auto_complete:
-            for inventory in adjustments_to_process:
-                inventory.action_auto_state_to_done()
+        if adjustment and self.env.company.stock_inventory_auto_complete:
+            adjustment.action_auto_state_to_done()
         return res
 
     def _get_inventory_fields_write(self):

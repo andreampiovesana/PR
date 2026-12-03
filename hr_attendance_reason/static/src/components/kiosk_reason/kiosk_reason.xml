@@ -7,9 +7,13 @@
             >
                 <div class="card rounded-3">
                     <div class="card-body rounded-3 text-center">
-                        <t t-call="hr_attendance.EmployeeBadge"
-                            employeeAvatar="this.props.employeeData.employee_avatar"
-                            employeeAvatarHeight="'60'"/>
+                        <t t-call="hr_attendance.EmployeeBadge">
+                            <t
+                                t-set="employeeAvatar"
+                                t-value="this.props.employeeData.employee_avatar"
+                            />
+                            <t t-set="employeeAvatarHeight" t-value="'60'" />
+                        </t>
                         <h3 class="mt-2 mb-1">
                             <t t-out="this.props.employeeData.employee_name" />
                         </h3>
@@ -57,7 +61,7 @@
                     class="btn btn-light btn-lg rounded-pill px-5"
                     t-on-click="() => this.props.onClickBack()"
                 >
-                    <i class="oi oi-chevron-left me-2" />
+                    <i class="oi me-2" data-icon="chevron_backward" />
                     <span>Go back</span>
                 </button>
             </div>

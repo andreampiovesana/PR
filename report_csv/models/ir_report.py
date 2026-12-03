@@ -33,6 +33,7 @@ class ReportAction(models.Model):
         if record and data:
             attachment = {
                 "name": attachment_name,
+                # A str would be read as base64 by the binary field
                 "raw": data.encode() if isinstance(data, str) else data,
                 "res_model": self.model,
                 "res_id": record.id,
@@ -55,25 +56,24 @@ class ReportAction(models.Model):
         report_sudo = self._get_report(report_ref)
         report_model_name = f"report.{report_sudo.report_name}"
         report_model = self.env[report_model_name]
-        res_id = docids and len(docids) == 1 and docids[0]
+        res_id = docids[0] if docids and len(docids) == 1 else None
         if not res_id or not report_sudo.attachment or not report_sudo.attachment_use:
             return report_model.with_context(
-                **{
-                    "active_model": report_sudo.model,
-                    "encoding": report_sudo.encoding,
-                    "encode_error_handling": report_sudo.encode_error_handling,
-                }
+                active_model=report_sudo.model,
+                encoding=report_sudo.encoding,
+                encode_error_handling=report_sudo.encode_error_handling,
             ).create_csv_report(docids, data)
         record = self.env[report_sudo.model].browse(res_id)
         attachment = report_sudo.retrieve_attachment(record)
         if attachment:
+            # Same type as a fresh render: bytes when an encoding is set
+            if report_sudo.encoding:
+                return attachment.raw, "csv"
             return attachment.raw.decode(), "csv"
         data, ext = report_model.with_context(
-            **{
-                "active_model": report_sudo.model,
-                "encoding": report_sudo.encoding,
-                "encode_error_handling": report_sudo.encode_error_handling,
-            }
+            active_model=report_sudo.model,
+            encoding=report_sudo.encoding,
+            encode_error_handling=report_sudo.encode_error_handling,
         ).create_csv_report(docids, data)
         report_sudo._create_csv_attachment(record, data)
         return data, ext

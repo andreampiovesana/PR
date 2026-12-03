@@ -1,17 +1,15 @@
-import {Interaction} from "@web/public/interaction";
 import {_t} from "@web/core/l10n/translation";
 import {humanNumber} from "@web/core/utils/numbers";
 import {registry} from "@web/core/registry";
+import {Interaction} from "@web/public/interaction";
 
 export class NewTicket extends Interaction {
     static selector = "form[action='/submitted/ticket']";
     dynamicContent = {
-        'input[name="attachment"]': {
-            "t-on-change.prevent": this.onChangeAttachment,
-        },
+        'input[name="attachment"]': {"t-on-change": this._onChangeAttachment},
     };
-
-    onChangeAttachment() {
+    _onChangeAttachment(ev) {
+        ev.preventDefault();
         const attachment_input = this.el.querySelector("#attachment");
         const information_input = this.el.querySelector("#attachment_information");
         information_input.style.display = "none";

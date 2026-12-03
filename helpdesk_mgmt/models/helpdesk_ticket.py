@@ -9,11 +9,11 @@ class HelpdeskTicket(models.Model):
     _rec_names_search = ("number", "name")
     _order = "priority desc, sequence, number desc, id desc"
     _mail_post_access = "read"
-    _inherit = [
+    _inherit = (
         "mail.activity.mixin",
         "portal.mixin",
         "mail.tracking.duration.mixin",
-    ]
+    )
     _track_duration_field = "stage_id"
 
     @api.depends("team_id")
@@ -74,12 +74,9 @@ class HelpdeskTicket(models.Model):
         readonly=False,
         domain="team_id and [('share', '=', False),('id', 'in', user_ids)] or [('share', '=', False)]",  # noqa E501,
     )
-    user_ids = fields.Many2many(
-        comodel_name="res.users", related="team_id.user_ids", string="Users"
-    )
+    user_ids = fields.Many2many(comodel_name="res.users", related="team_id.user_ids")
     stage_id = fields.Many2one(
         comodel_name="helpdesk.ticket.stage",
-        string="Stage",
         compute="_compute_stage_id",
         store=True,
         readonly=False,
@@ -98,6 +95,7 @@ class HelpdeskTicket(models.Model):
     )
     partner_name = fields.Char()
     partner_email = fields.Char(string="Email")
+    email_cc = fields.Char(string="Email cc")
     last_stage_update = fields.Datetime(default=fields.Datetime.now)
     assigned_date = fields.Datetime(copy=False)
     closed_date = fields.Datetime(copy=False)
@@ -106,23 +104,19 @@ class HelpdeskTicket(models.Model):
     tag_ids = fields.Many2many(comodel_name="helpdesk.ticket.tag", string="Tags")
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Company",
         required=True,
         default=lambda self: self.env.company,
     )
     channel_id = fields.Many2one(
         comodel_name="helpdesk.ticket.channel",
-        string="Channel",
         help="Channel indicates where the source of a ticket"
         "comes from (it could be a phone call, an email...)",
     )
     category_id = fields.Many2one(
         comodel_name="helpdesk.ticket.category",
-        string="Category",
     )
     team_id = fields.Many2one(
         comodel_name="helpdesk.ticket.team",
-        string="Team",
         index=True,
         compute="_compute_team_id",
         store=True,
@@ -318,10 +312,10 @@ class HelpdeskTicket(models.Model):
     # Mail gateway
     # ---------------------------------------------------
 
-    def _track_template(self, tracking):
-        res = super()._track_template(tracking)
+    def _track_template_parameters(self, tracked_fields):
+        res = super()._track_template_parameters(tracked_fields)
         ticket = self[0]
-        if "stage_id" in tracking and ticket.stage_id.mail_template_id:
+        if "stage_id" in tracked_fields and ticket.stage_id.mail_template_id:
             res["stage_id"] = (
                 ticket.stage_id.mail_template_id,
                 {
@@ -349,6 +343,9 @@ class HelpdeskTicket(models.Model):
             "description": msg.get("body"),
             "partner_email": msg.get("from"),
             "partner_id": msg.get("author_id"),
+            "email_cc": ", ".join(
+                self._mail_cc_sanitized_raw_dict(msg.get("cc")).values()
+            ),
         }
         defaults.update(custom_values)
 
@@ -370,6 +367,14 @@ class HelpdeskTicket(models.Model):
 
         return ticket
 
+    def _mail_cc_sanitized_raw_dict(self, cc_string):
+        return {
+            tools.email_normalize(email): tools.formataddr(
+                (name, tools.email_normalize(email))
+            )
+            for name, email in tools.mail.email_split_tuples(cc_string or "")
+        }
+
     def message_update(self, msg, update_vals=None):
         """Override message_update to subscribe partners"""
         email_list = tools.email_split(
@@ -383,7 +388,13 @@ class HelpdeskTicket(models.Model):
             if p
         ]
         self.message_subscribe(partner_ids)
-        return super().message_update(msg, update_vals=update_vals)
+        cc_values = {}
+        new_cc = self._mail_cc_sanitized_raw_dict(msg.get("cc"))
+        if new_cc:
+            new_cc.update(self._mail_cc_sanitized_raw_dict(self.email_cc))
+            cc_values["email_cc"] = ", ".join(new_cc.values())
+        cc_values.update(update_vals or {})
+        return super().message_update(msg, update_vals=cc_values)
 
     def _message_add_suggested_recipients(self, force_primary_email=False):
         suggested = super()._message_add_suggested_recipients(
@@ -391,6 +402,9 @@ class HelpdeskTicket(models.Model):
         )
         try:
             for ticket in self:
+                suggested[ticket.id]["email_to_lst"] += (
+                    tools.mail.email_split_and_format_normalize(ticket.email_cc)
+                )
                 if ticket.partner_id:
                     suggested[ticket.id]["partners"] |= ticket.partner_id
                 elif ticket.partner_email:

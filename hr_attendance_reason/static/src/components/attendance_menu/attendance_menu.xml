@@ -8,7 +8,7 @@
         <xpath expr="//div[hasclass('o_wrap_btn_sign_out')]" position="before">
             <div
                 class="reasons_lists px-2"
-                t-if="this.state.employee and this.state.employee.reasons and this.state.employee.show_reason_on_attendance_screen"
+                t-if="this.state.employee?.reasons and this.state.employee?.show_reason_on_attendance_screen"
             >
                 <h4 class="mt8">Reason</h4>
                 <select

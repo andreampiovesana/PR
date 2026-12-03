@@ -25,22 +25,17 @@ class MailThread(models.AbstractModel):
         return action
 
     def _store_thread_fields(self, res: Store.FieldList, *, request_list, **kwargs):
-        super()._store_thread_fields(res, request_list=request_list, **kwargs)
-        if not request_list:
-            return
-        nonconformity_count = {}
-        if self.env.user.has_group("mgmtsystem.group_mgmtsystem_viewer"):
-            nonconformity_count = dict(
-                self.env["mgmtsystem.nonconformity"]._read_group(
-                    [
-                        ("res_model", "=", self._name),
-                        ("res_id", "in", self.ids),
-                    ],
-                    ["res_id"],
-                    ["__count"],
+        result = super()._store_thread_fields(res, request_list=request_list, **kwargs)
+        if request_list:
+            if self.env.user.has_group("mgmtsystem.group_mgmtsystem_viewer"):
+                counts = dict(
+                    self.env["mgmtsystem.nonconformity"]._read_group(
+                        [("res_model", "=", self._name), ("res_id", "in", self.ids)],
+                        ["res_id"],
+                        ["__count"],
+                    )
                 )
-            )
-        res.attr(
-            "non_conformity_count",
-            lambda thread: nonconformity_count.get(thread.id, 0),
-        )
+            else:
+                counts = {}
+            res.attr("non_conformity_count", lambda thread: counts.get(thread.id, 0))
+        return result

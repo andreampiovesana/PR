@@ -1,8 +1,8 @@
 import {ActivityMenu} from "@hr_attendance/components/attendance_menu/attendance_menu";
 import {ConnectionLostError, rpc} from "@web/core/network/rpc";
-import {_t} from "@web/core/l10n/translation";
 import {patch} from "@web/core/utils/patch";
 import {signal} from "@odoo/owl";
+import {_t} from "@web/core/l10n/translation";
 
 patch(ActivityMenu.prototype, {
     setup() {
@@ -12,14 +12,13 @@ patch(ActivityMenu.prototype, {
     },
     async signInOut() {
         this.attendance_reason_param = "";
-        const employee = this.state.employee;
         // Check if the reasons are required
         // and the employee has to select a reason
-        if (employee && employee.show_reason_on_attendance_screen) {
+        if (this.state.employee?.show_reason_on_attendance_screen) {
             const select = this.attendanceReasonRef();
             const attendance_reason_id = select ? select.value : "0";
             if (
-                employee.required_reason_on_attendance_screen &&
+                this.state.employee.required_reason_on_attendance_screen &&
                 attendance_reason_id === "0"
             ) {
                 this.notification.add(_t("An attendance reason is required!"), {

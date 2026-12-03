@@ -14,7 +14,8 @@
     "assets": {
         "web.assets_backend": [
             "report_csv/static/src/js/report/qwebactionmanager.esm.js"
-        ]
+        ],
+        "web.assets_unit_tests": ["report_csv/static/tests/**/*"],
     },
     "development_status": "Production/Stable",
     "installable": True,

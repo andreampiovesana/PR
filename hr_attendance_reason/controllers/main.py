@@ -44,17 +44,16 @@ class HrAttendance(HrAttendance):
         check_in_image=None,
         attendance_reason_id=None,
     ):
-        # The core controller replaces the context when it calls
-        # _attendance_action_change, so the reason is linked afterwards
+        # Core replaces the whole context when checking in/out from the systray,
+        # so the reason can't travel in it: it is applied once the check is done
+        employee = request.env.user.with_company(
+            self._get_active_company(request)
+        ).employee_id
+        snapshot = employee._attendance_reason_snapshot()
         response = super().systray_attendance(
             latitude=latitude, longitude=longitude, check_in_image=check_in_image
         )
-        if attendance_reason_id:
-            employee = request.env.user.with_company(
-                self._get_active_company(request)
-            ).employee_id
-            if employee:
-                employee._attendance_reason_link(int(attendance_reason_id))
+        employee._attendance_reason_apply(attendance_reason_id, snapshot)
         return response
 
     @http.route("/hr_attendance/manual_selection", type="jsonrpc", auth="public")
@@ -68,10 +67,16 @@ class HrAttendance(HrAttendance):
         check_in_image=None,
         attendance_reason_id=None,
     ):
+        # The model validates the reason; here the id is passed on as received
         if attendance_reason_id:
-            request.update_context(attendance_reason_id=int(attendance_reason_id))
+            request.update_context(attendance_reason_id=attendance_reason_id)
         return super().manual_selection(
-            token, employee_id, pin_code, latitude, longitude, check_in_image
+            token,
+            employee_id,
+            pin_code,
+            latitude=latitude,
+            longitude=longitude,
+            check_in_image=check_in_image,
         )
 
     # new routes

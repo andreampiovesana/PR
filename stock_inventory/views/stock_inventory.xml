@@ -1,8 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="view_inventory_group_form" model="ir.ui.view">
         <field name="name">stock.inventory.form.view</field>
         <field name="model">stock.inventory</field>
-        <field name="priority">1000</field>
+        <field name="priority" eval="1000" />
         <field name="arch" type="xml">
             <form>
                 <header>
@@ -45,7 +46,7 @@
                             type="object"
                             name="action_view_inventory_adjustment"
                             class="oe_stat_button"
-                            icon="edit_square"
+                            icon="fa-pencil-square-o"
                             invisible="state in ('draft', 'done')"
                         >
                             <field
@@ -58,7 +59,7 @@
                             type="object"
                             name="action_view_stock_moves"
                             class="oe_stat_button"
-                            icon="deployed_code"
+                            icon="fa-cubes"
                             invisible="state == 'draft' or count_stock_moves == 0"
                         >
                             <field
@@ -125,6 +126,11 @@
                                 readonly="state != 'draft'"
                             />
                             <field
+                                name="category_include_subcategories"
+                                invisible="product_selection != 'category'"
+                                readonly="state != 'draft'"
+                            />
+                            <field
                                 name="lot_ids"
                                 widget="many2many_tags"
                                 domain="[('product_id', 'in', product_ids)]"
@@ -143,7 +149,7 @@
     <record id="view_inventory_group_tree" model="ir.ui.view">
         <field name="name">stock.inventory.tree.view</field>
         <field name="model">stock.inventory</field>
-        <field name="priority">1000</field>
+        <field name="priority" eval="1000" />
         <field name="arch" type="xml">
             <list>
                 <field name="name" />
@@ -163,7 +169,7 @@
         </field>
     </record>
 
-    <record model="ir.ui.view" id="stock_inventory_search_view">
+    <record id="stock_inventory_search_view" model="ir.ui.view">
         <field name="model">stock.inventory</field>
         <field name="arch" type="xml">
             <search>

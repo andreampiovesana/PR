@@ -18,9 +18,9 @@
     "license": "AGPL-3",
     "depends": ["account", "purchase"],
     "data": [
+        "security/ir.access.csv",
         "views/account_payment_term.xml",
         "views/res_config_settings_view.xml",
-        'security/ir.access.csv',
     ],
     "demo": ["demo/account_demo.xml"],
     "installable": True,

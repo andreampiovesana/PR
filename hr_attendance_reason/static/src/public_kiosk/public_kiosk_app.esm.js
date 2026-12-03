@@ -1,7 +1,6 @@
 import {KioskReason} from "@hr_attendance_reason/components/kiosk_reason/kiosk_reason.esm";
-import PublicKiosk from "@hr_attendance/public_kiosk/public_kiosk_app";
-import {_t} from "@web/core/l10n/translation";
 import {patch} from "@web/core/utils/patch";
+import PublicKiosk from "@hr_attendance/public_kiosk/public_kiosk_app";
 import {rpc} from "@web/core/network/rpc";
 
 patch(PublicKiosk.kioskAttendanceApp.prototype, {
@@ -36,31 +35,16 @@ patch(PublicKiosk.kioskAttendanceApp.prototype, {
                 return this.switchDisplay("reason");
             }
         }
-
-        // Prepare selected reason for rpc call
-        const attendance_reason_param =
-            this.attendance_reason_id === "0" ? "" : this.attendance_reason_id;
-
-        // Same as the original method, only adding the attendance reason to the rpc call
-        const checkInImage = await this.cameraCapture?.();
-        const result = await this.makeRpcWithGeolocation("manual_selection", {
-            token: this.props.token,
-            employee_id: employeeId,
-            pin_code: enteredPin,
-            check_in_image: checkInImage,
-            attendance_reason_id: attendance_reason_param,
-        });
-        if (result && result.attendance) {
-            this.lastIdentification = {
-                employeeId,
-                params: {employee_id: employeeId, pin_code: enteredPin},
-            };
-            this.employeeData = result;
-            this.displayServerNotification(result.notification);
-            this.switchDisplay("greet");
-        } else if (enteredPin) {
-            this.displayNotification(_t("Wrong Pin"));
-        }
+        // No reason screen needed (or already answered): continue with core flow
+        return super.onManualSelection(employeeId, enteredPin);
+    },
+    // Core builds the manual_selection call itself, so the reason is injected here
+    async makeRpcWithGeolocation(route, params) {
+        const extraParams =
+            route === "manual_selection" && this.attendance_reason_id
+                ? {attendance_reason_id: this.attendance_reason_id}
+                : {};
+        return super.makeRpcWithGeolocation(route, {...params, ...extraParams});
     },
     async getKioskReasonSettings() {
         const result = await rpc("/hr_attendance_reason/reason_settings", {
@@ -73,9 +57,14 @@ patch(PublicKiosk.kioskAttendanceApp.prototype, {
         // for when onManualSelection is called,
         // the 'reason' screen will not be displayed again.
         this.show_attendance_reason_screen = false;
-        this.attendance_reason_id = attendance_reason_id;
-        await this.onManualSelection(employeeId, pin_code);
-        this.show_attendance_reason_screen = true;
+        this.attendance_reason_id =
+            attendance_reason_id === "0" ? "" : attendance_reason_id;
+        try {
+            await this.onManualSelection(employeeId, pin_code);
+        } finally {
+            this.show_attendance_reason_screen = true;
+            this.attendance_reason_id = "";
+        }
     },
 });
 

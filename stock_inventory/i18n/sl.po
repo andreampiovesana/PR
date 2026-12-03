@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-06-28 07:19+0000\n"
+"PO-Revision-Date: 2026-06-28 05:41+0000\n"
 "Last-Translator: Matjaz Mozetic <matjaz@luxim.si>\n"
 "Language-Team: none\n"
 "Language: sl\n"
@@ -123,7 +123,11 @@ msgid "Date"
 msgstr "Datum"
 
 #. module: stock_inventory
+#: model:ir.model.fields,field_description:stock_inventory.field_res_company__display_name
+#: model:ir.model.fields,field_description:stock_inventory.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:stock_inventory.field_stock_inventory__display_name
+#: model:ir.model.fields,field_description:stock_inventory.field_stock_move_line__display_name
+#: model:ir.model.fields,field_description:stock_inventory.field_stock_quant__display_name
 msgid "Display Name"
 msgstr "Prikazani naziv"
 
@@ -158,7 +162,11 @@ msgid "Has Message"
 msgstr "Vsebuje sporočilo"
 
 #. module: stock_inventory
+#: model:ir.model.fields,field_description:stock_inventory.field_res_company__id
+#: model:ir.model.fields,field_description:stock_inventory.field_res_config_settings__id
 #: model:ir.model.fields,field_description:stock_inventory.field_stock_inventory__id
+#: model:ir.model.fields,field_description:stock_inventory.field_stock_move_line__id
+#: model:ir.model.fields,field_description:stock_inventory.field_stock_quant__id
 msgid "ID"
 msgstr "ID"
 
@@ -183,6 +191,13 @@ msgstr ""
 "Če je omogočeno, bo upoštevalo le izbrane lokacije in ne njihovih podlokacij."
 
 #. module: stock_inventory
+#: model:ir.model.fields,help:stock_inventory.field_stock_inventory__category_include_subcategories
+msgid ""
+"If enabled, products from subcategories of the selected category will be "
+"included in the inventory adjustment."
+msgstr ""
+
+#. module: stock_inventory
 #: model:ir.model.fields,help:stock_inventory.field_res_company__stock_inventory_auto_complete
 #: model:ir.model.fields,help:stock_inventory.field_res_config_settings__stock_inventory_auto_complete
 #: model_terms:ir.ui.view,arch_db:stock_inventory.res_config_settings_view_form
@@ -197,6 +212,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:stock_inventory.selection__stock_inventory__state__in_progress
 msgid "In Progress"
 msgstr "V teku"
+
+#. module: stock_inventory
+#: model:ir.model.fields,field_description:stock_inventory.field_stock_inventory__category_include_subcategories
+msgid "Include Subcategories"
+msgstr ""
 
 #. module: stock_inventory
 #: model:ir.model.fields,field_description:stock_inventory.field_stock_inventory__stock_quant_ids
@@ -389,8 +409,8 @@ msgstr "Postavke premikov zaloge"
 #. odoo-python
 #: code:addons/stock_inventory/models/stock_inventory.py:0
 msgid ""
-"There are active adjustments for the requested products: %(names)s. Blocking"
-" adjustments: %(blocking_names)s"
+"There are active adjustments for the requested products: %(names)s. Blocking "
+"adjustments: %(blocking_names)s"
 msgstr ""
 "Za zahtevane proizvode so aktivni popravki: %(names)s. Blokirajoči popravki: "
 "%(blocking_names)s"
@@ -399,8 +419,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock_inventory/models/stock_inventory.py:0
 msgid ""
-"There's already an Adjustment in Process using one requested Location: "
-"%(names)s. Blocking adjustments: %(blocking_names)s"
+"There's already an Adjustment in Process using one requested Location: %"
+"(names)s. Blocking adjustments: %(blocking_names)s"
 msgstr ""
 "Že obstaja popravek v teku za eno izmed zahtevanih lokacij: %(names)s. "
 "Blokirajoči popravki: %(blocking_names)s"
@@ -430,8 +450,8 @@ msgstr "Kronologija komunikacij spletne strani"
 #. odoo-python
 #: code:addons/stock_inventory/models/stock_inventory.py:0
 msgid ""
-"When 'Product Selection: Lot Serial Number' is selected you are only able to"
-" add one product."
+"When 'Product Selection: Lot Serial Number' is selected you are only able to "
+"add one product."
 msgstr ""
 "Ko je izbrano 'Izbor proizvoda: Lot/serijska številka', lahko dodate le en "
 "proizvod."

@@ -91,6 +91,13 @@ class CustomerPortalHelpdesk(CustomerPortal):
         if search:
             domain += self._ticket_get_search_domain(search_in, search)
 
+        domain = Domain.AND(
+            [
+                domain,
+                HelpdeskTicket._access_domain("read"),
+            ]
+        )
+
         # count for pager
         ticket_count = HelpdeskTicket.search_count(domain)
         # pager

@@ -4,7 +4,7 @@
 import logging
 from io import StringIO
 
-from odoo import _, models
+from odoo import models
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -57,7 +57,9 @@ class ReportCSVAbstract(models.AbstractModel):
             return file_data.read().encode(encoding), "csv"
         except Exception as e:
             raise UserError(
-                _("Failed to encode the data with the encoding set in the report.")
+                self.env._(
+                    "Failed to encode the data with the encoding set in the report."
+                )
             ) from e
 
     def csv_report_options(self):

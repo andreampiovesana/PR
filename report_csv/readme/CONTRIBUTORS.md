@@ -3,5 +3,5 @@
 - Rattapong Chokmasermkul \<<rattapongc@ecosoft.co.th>\>
 - [Quartile](https://www.quartile.co):
   - Aung Ko Ko Lin
-- [NuoBiT](https://www.nuobit.com):
-  - Deniz Gallo <dgallo@nuobit.com>
+- [Tecnativa](https://www.tecnativa.com):
+  - Carlos Dauden

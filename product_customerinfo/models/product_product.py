@@ -2,9 +2,7 @@
 # Copyright 2015 AvanzOSC
 # Copyright 2015 Tecnativa
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
-import datetime
-
-from odoo import api, models
+from odoo import api, fields, models
 from odoo.fields import Domain
 
 
@@ -18,7 +16,8 @@ class ProductProduct(models.Model):
 
     @api.model
     def name_search(self, name="", domain=None, operator="ilike", limit=100):
-        res = super().name_search(name, domain=domain, operator=operator, limit=limit)
+        res = super().name_search(name, domain, operator, limit)
+        domain = Domain(domain or Domain.TRUE)
         res_ids_len = len(res)
         if (
             not name
@@ -31,9 +30,10 @@ class ProductProduct(models.Model):
         customer_domain = self.env["product.customerinfo"]._get_name_search_domain(
             self.env.context.get("partner_id"), operator, name
         )
-        match_domain = [("product_tmpl_id.customer_ids", "any", customer_domain)]
         products = self.search_fetch(
-            Domain.AND([domain or [], match_domain]), ["display_name"], limit=limit
+            Domain("product_tmpl_id.customer_ids", "any", customer_domain) & domain,
+            ["display_name"],
+            limit=limit,
         )
         return res + [(product.id, product.display_name) for product in products.sudo()]
 
@@ -47,9 +47,7 @@ class ProductProduct(models.Model):
             return 0.0
         price = customerinfo.price
         if self.env.context.get("include_customerinfo_discount") and price:
-            price = customerinfo.currency_id.round(
-                price - (price * (customerinfo.discount / 100))
-            )
+            price = price - (price * (customerinfo.discount / 100))
         return price
 
     def _price_compute(
@@ -80,7 +78,7 @@ class ProductProduct(models.Model):
                         prices[product.id], uom
                     )
                 if currency:
-                    date = self.env.context.get("date", datetime.datetime.now())
+                    date = self.env.context.get("date", fields.Datetime.now())
                     prices[product.id] = product.currency_id._convert(
                         prices[product.id], currency, company, date
                     )
@@ -90,31 +88,28 @@ class ProductProduct(models.Model):
     def _prepare_domain_customerinfo(self, params):
         self.ensure_one()
         partner_id = params.get("partner_id")
-        domain = [
-            "|",
-            ("product_id", "=", self.id),
-            "&",
-            ("product_tmpl_id", "=", self.product_tmpl_id.id),
-            ("product_id", "=", False),
-        ]
+        domain = Domain.OR(
+            [
+                Domain("product_id", "=", self.id),
+                Domain.AND(
+                    [
+                        Domain("product_tmpl_id", "=", self.product_tmpl_id.id),
+                        Domain("product_id", "=", False),
+                    ]
+                ),
+            ]
+        )
+
         if partner_id:
             partner = self.env["res.partner"].browse(partner_id)
+            partners = partner | partner.parent_id | partner.commercial_partner_id
             domain = Domain.AND(
                 [
                     domain,
-                    [
-                        (
-                            "partner_id",
-                            "in",
-                            (
-                                partner
-                                + partner.parent_id
-                                + partner.commercial_partner_id
-                            ).ids,
-                        )
-                    ],
+                    Domain("partner_id", "in", partners.ids),
                 ]
             )
+
         return domain
 
     def _select_customerinfo(
@@ -125,7 +120,7 @@ class ProductProduct(models.Model):
         #  can be changed in future migrations to be more in line Odoo
         #  standard way to select supplierinfo's.
         if not params:
-            params = dict()
+            params = {}
         params.update({"partner_id": partner.id})
         domain = self._prepare_domain_customerinfo(params)
         # Search for customerinfo records based on the domain

@@ -1,21 +1,23 @@
 import {Component, signal, t, useProps} from "@odoo/owl";
-import {_t} from "@web/core/l10n/translation";
 import {useService} from "@web/core/utils/hooks";
+import {_t} from "@web/core/l10n/translation";
 
 export class KioskReason extends Component {
     static template = "hr_attendance_reason.KioskReason";
+
     props = useProps({
         employeeData: t.object(),
         reasons: t.array().optional(),
-        pin_code: t.any().optional(),
+        pin_code: t.or([t.string(), t.boolean()]).optional(),
         onReasonConfirm: t.function(),
         onClickBack: t.function(),
     });
 
+    attendanceReasonRef = signal.ref();
+
     setup() {
         this.notification = useService("notification");
         this.checkedIn = this.props.employeeData.attendance_state === "checked_in";
-        this.attendanceReasonRef = signal.ref();
     }
 
     async onClickSelectReason() {

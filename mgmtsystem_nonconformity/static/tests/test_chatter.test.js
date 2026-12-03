@@ -1,14 +1,19 @@
-import {contains, mailModels, openFormView, start, startServer} from "@mail/../tests/mail_test_helpers";
-
-import {defineModels} from "@web/../tests/web_test_helpers";
+import {
+    contains,
+    mailModels,
+    openFormView,
+    start,
+    startServer,
+} from "@mail/../tests/mail_test_helpers";
 import {describe, test} from "@odoo/hoot";
+import {defineModels} from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop", "mgmtsystem_nonconformity");
 
 class MailThreadNonConformity extends mailModels.MailThread {
-    _store_thread_fields(res, params = {}) {
+    _store_thread_fields(res, {request_list = []} = {}) {
         super._store_thread_fields(...arguments);
-        if (params.request_list?.length) {
+        if (request_list.length) {
             res.attr("non_conformity_count", 0);
         }
     }
@@ -16,11 +21,12 @@ class MailThreadNonConformity extends mailModels.MailThread {
 
 defineModels({...mailModels, MailThread: MailThreadNonConformity});
 
-test("non conformities button on chatter", async () => {
+test("simple chatter on a record", async () => {
     const pyEnv = await startServer();
-    await start();
     const partnerId = pyEnv["res.partner"].create({name: "John Doe"});
+    await start();
     await openFormView("res.partner", partnerId);
     await contains(".o-mail-Chatter-topbar");
     await contains(".o_ChatterTopbar_buttonNonConformities");
+    await contains(".o_ChatterTopbar_buttonNonConformitiesCount", {text: "0"});
 });

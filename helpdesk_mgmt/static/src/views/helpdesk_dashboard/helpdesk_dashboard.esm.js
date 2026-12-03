@@ -1,19 +1,18 @@
-import { Component, onWillStart, proxy, usePlugin } from "@odoo/owl";
-import { UIPlugin } from "@web/core/ui/ui_plugin";
+import {Component, onWillStart, proxy, usePlugin} from "@odoo/owl";
+import {UIPlugin} from "@web/core/ui/ui_plugin";
 import {useBus, useService} from "@web/core/utils/hooks";
 import {SIZES} from "@web/core/ui/ui_utils";
 import {ViewButton} from "@web/views/view_button/view_button";
-import { ActionPlugin } from "@web/webclient/actions/action_plugin";
+import {ActionPlugin} from "@web/webclient/actions/action_plugin";
 
 export class HelpdeskDashboard extends Component {
     static template = "helpdesk_mgmt.HelpdeskDashboard";
-    static props = {};
     static components = {ViewButton};
     setup() {
         this.orm = useService("orm");
         this.action = usePlugin(ActionPlugin);
         this.uiService = usePlugin(UIPlugin);
-        useBus(this.uiService.bus, "resize", this.updateGridTemplateColumns);
+        useBus(this.uiService.bus, "resize", this.updateGridTemplateColumns.bind(this));
         this.state = proxy({
             gridTemplateColumns: this._getGridTemplateColumns(),
         });

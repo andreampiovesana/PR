@@ -7,9 +7,8 @@ from odoo.addons.base.tests.common import BaseCommon
 
 class TestAccountPaymentTermMultiDay(BaseCommon):
     _test_user_groups = (
-        "base.group_user",
-        "base.group_erp_manager",
         "account.group_account_manager",
+        "base.group_system",
     )
 
     @classmethod
@@ -171,9 +170,11 @@ class TestAccountPaymentTermMultiDay(BaseCommon):
 
     def test_invoice_amount_untaxed_payment_term(self):
         invoice = self._create_invoice(self.amount_untaxed_lines, "2020-01-01", 10, 100)
-        with Form(invoice) as invoice_form:
-            with invoice_form.invoice_line_ids.edit(0) as line_form:
-                line_form.tax_ids.add(self.tax)
+        with (
+            Form(invoice) as invoice_form,
+            invoice_form.invoice_line_ids.edit(0) as line_form,
+        ):
+            line_form.tax_ids.add(self.tax)
         invoice.action_post()
         self.assertEqual(invoice.line_ids[1].credit, 100.0)
         self.assertEqual(invoice.line_ids[2].credit, 400.0)
@@ -183,9 +184,11 @@ class TestAccountPaymentTermMultiDay(BaseCommon):
         invoice = self._create_invoice(
             self.amount_untaxed_lines, "2020-01-01", 10, 100, move_type="out_invoice"
         )
-        with Form(invoice) as invoice_form:
-            with invoice_form.invoice_line_ids.edit(0) as line_form:
-                line_form.tax_ids.add(self.tax)
+        with (
+            Form(invoice) as invoice_form,
+            invoice_form.invoice_line_ids.edit(0) as line_form,
+        ):
+            line_form.tax_ids.add(self.tax)
         invoice.action_post()
         self.assertEqual(invoice.line_ids[1].debit, 100.0)
         self.assertEqual(invoice.line_ids[2].debit, 400.0)
@@ -312,6 +315,77 @@ class TestAccountPaymentTermMultiDay(BaseCommon):
             "Incorrect round for invoice with payment days on "
             "15 and 20 then 5 and 10 (round)",
         )
+
+    def test_invoice_foreign_currency_payment_terms(self):
+        term = self.payment_term_model.create(
+            {
+                "name": "30% and 70% foreign currency",
+                "line_ids": [
+                    fields.Command.clear(),
+                    fields.Command.create(
+                        {"value": "percent", "value_amount": 30, "nb_days": 0}
+                    ),
+                    fields.Command.create(
+                        {"value": "percent", "value_amount": 70, "nb_days": 30}
+                    ),
+                ],
+            }
+        )
+        currency = self.env.ref("base.USD")
+        if currency == self.env.company.currency_id:
+            currency = self.env.ref("base.EUR")
+        currency.active = True
+        invoice = self._create_invoice(
+            term, "2026-01-01", 1, 100, move_type="out_invoice"
+        )
+        invoice.write({"currency_id": currency.id, "invoice_currency_rate": 0.5})
+        invoice.action_post()
+        installments = invoice.line_ids.filtered(
+            lambda line: line.display_type == "payment_term"
+        ).sorted("date_maturity")
+        self.assertEqual(installments.mapped("balance"), [60, 140])
+        self.assertEqual(installments.mapped("amount_currency"), [30, 70])
+
+    def test_invoice_automatic_cash_rounding(self):
+        category = self.env["res.partner.category"].create({"name": "Cash customer"})
+        self.partner.category_id = category
+        rounding = self.env["account.cash.rounding"].create(
+            {
+                "name": "Customer cash rounding",
+                "rounding": 0.05,
+                "partner_category_ids": [fields.Command.link(category.id)],
+                "profit_account_id": self.env["account.account"]
+                .search([("account_type", "=", "income")], limit=1)
+                .id,
+                "loss_account_id": self.env["account.account"]
+                .search([("account_type", "=", "expense")], limit=1)
+                .id,
+            }
+        )
+        term = self.payment_term_model.create(
+            {
+                "name": "30% and 70% cash payment",
+                "line_ids": [
+                    fields.Command.clear(),
+                    fields.Command.create(
+                        {"value": "percent", "value_amount": 30, "nb_days": 0}
+                    ),
+                    fields.Command.create(
+                        {"value": "percent", "value_amount": 70, "nb_days": 30}
+                    ),
+                ],
+            }
+        )
+        invoice = self._create_invoice(
+            term, "2026-01-01", 1, 100.02, move_type="out_invoice"
+        )
+        self.assertEqual(invoice.invoice_cash_rounding_id, rounding)
+        invoice.action_post()
+        installments = invoice.line_ids.filtered(
+            lambda line: line.display_type == "payment_term"
+        ).sorted("date_maturity")
+        self.assertEqual(installments.mapped("balance"), [30, 70])
+        self.assertAlmostEqual(invoice.amount_total, 100.0, places=2)
 
     def test_decode_payment_days(self):
         expected_days = [5, 10]
