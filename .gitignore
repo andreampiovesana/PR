@@ -1,0 +1,6 @@
+# Python compilato
+__pycache__/
+*.py[cod]
+
+# File di lavoro dello script odoo20-OCA-PR-download.sh
+.oca-pr.tsv
