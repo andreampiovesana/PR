@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <template
         id="portal_my_home_menu_delivery_note"
@@ -24,9 +24,12 @@
     </template>
 
     <template id="portal_my_delivery_notes" name="My Delivery Notes">
-        <t t-call="portal.portal_layout" breadcrumbs_searchbar="True">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True" />
 
-            <t t-call="portal.portal_searchbar" title.translate="Delivery Notes"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Delivery Notes</t>
+            </t>
             <t t-if="not delivery_notes">
                 <p class="alert alert-warning">
                     There are currently no delivery notes for your account.
@@ -67,46 +70,50 @@
     >
         <xpath expr="//div[hasclass('o_portal_sidebar')]" position="inside">
             <t t-set="o_portal_fullwidth_alert" groups="stock.group_stock_user">
-                <t t-call="portal.portal_back_in_edit_mode"
-                    backend_url="'/odoo/action-l10n_it_delivery_note.stock_delivery_note_action/' % dn.id"/>
+                <t t-call="portal.portal_back_in_edit_mode">
+                    <t
+                        t-set="backend_url"
+                        t-value="'/odoo/action-l10n_it_delivery_note.stock_delivery_note_action/%s' % dn.id"
+                    />
+                </t>
             </t>
 
             <div class="row o_portal_dn_sidebar">
                 <!-- Sidebar -->
-                <t t-set="title">
-                    <h2 class="mb-0 text-break">
-                        <b t-field="dn.name" />
-                    </h2>
-                    <div class="small">
-                        <i class="oi" data-icon="schedule" />
-                        <span
-                            class="o_portal_sidebar_timeago ml4"
-                            t-att-datetime="dn.date"
-                        />
-                    </div>
-                </t>
-                <t t-set="entries">
-                    <div class="d-flex flex-column gap-4 mt-3">
-                        <div class="d-flex flex-column gap-2">
-                            <div
-                                class="o_download_pdf d-flex flex-lg-column flex-xl-row flex-wrap gap-2"
-                            >
-                                <a
-                                    class="btn btn-light o_download_btn flex-grow-1"
-                                    t-att-href="dn.get_portal_url(report_type='pdf', download=True)"
-                                    title="Download"
-                                    role="button"
+                <t t-call="portal.portal_record_sidebar">
+                    <t t-set="classes" t-value="'col-lg-4 col-xxl-3 d-print-none'" />
+                    <t t-set="title">
+                        <h2 class="mb-0 text-break">
+                            <b t-field="dn.name" />
+                        </h2>
+                        <div class="small">
+                            <i class="fa fa-clock-o" />
+                            <span
+                                class="o_portal_sidebar_timeago ml4"
+                                t-att-datetime="dn.date"
+                            />
+                        </div>
+                    </t>
+
+                    <t t-set="entries">
+                        <div class="d-flex flex-column gap-4 mt-3">
+                            <div class="d-flex flex-column gap-2">
+                                <div
+                                    class="o_download_pdf d-flex flex-lg-column flex-xl-row flex-wrap gap-2"
                                 >
-                                    <i class="oi" data-icon="download" /> Download
-                                </a>
+                                    <a
+                                        class="btn btn-light o_download_btn flex-grow-1"
+                                        t-att-href="dn.get_portal_url(report_type='pdf', download=True)"
+                                        title="Download"
+                                        role="button"
+                                    >
+                                        <i class="fa fa-download" /> Download
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    </t>
                 </t>
-                <t t-call="portal.portal_record_sidebar"
-                    classes.f="col-lg-4 col-xxl-3 d-print-none"
-                    title="title"
-                    entries="entries"/>
 
                 <!-- Page Content -->
                 <div
@@ -114,7 +121,7 @@
                 >
                     <div class="o_portal_html_loader text-center">
                         <i
-                            class="oi text-black-50" data-icon="progress_activity"
+                            class="fa fa-circle-o-notch fa-spin fa-2x fa-fw text-black-50"
                         />
                     </div>
                     <iframe
@@ -130,7 +137,9 @@
                 <!-- chatter -->
                 <div id="dn_communication" class="mt-4">
                     <h3>Communication history</h3>
-                    <t t-call="portal.message_thread" object="dn"/>
+                    <t t-call="portal.message_thread">
+                        <t t-set="object" t-value="dn" />
+                    </t>
                 </div>
             </div>
         </xpath>

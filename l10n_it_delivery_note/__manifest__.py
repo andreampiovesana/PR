@@ -13,10 +13,14 @@
     "author": "Marco Calcagni, Gianmarco Conte, Link IT Europe Srl, "
     "Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/l10n-italy",
-    "version": "20.0.1.2.0",
+    "version": "20.0.1.0.0",
     "category": "Localization/Italy",
     "license": "AGPL-3",
-    "maintainers": ["MarcoCalcagni", "aleuffre", "renda-dev"],
+    "maintainers": [
+        "MarcoCalcagni",
+        "HekkiMelody",
+        "renda-dev",
+    ],
     "depends": [
         "delivery_carrier_partner",
         "mail",
@@ -29,11 +33,13 @@
         "l10n_it_stock_ddt",
     ],
     "data": [
+        "security/ir.access.csv",
         "security/ir_module_category.xml",
         "security/res_groups.xml",
         "security/res_users.xml",
         "data/delivery_note_data.xml",
         "data/l10n_it_delivery_note_template.xml",
+        "data/portal_entry_data.xml",
         "report/delivery_data.xml",
         "report/report_delivery_note.xml",
         "views/account_move.xml",
@@ -47,7 +53,6 @@
         "views/stock_picking_transport_reason.xml",
         "views/stock_delivery_note.xml",
         "views/stock_picking.xml",
-        "views/portal_templates.xml",
         "views/portal_my_delivery_notes.xml",
         "wizard/delivery_note_confirm.xml",
         "wizard/delivery_note_create.xml",
@@ -55,7 +60,6 @@
         "wizard/delivery_note_select.xml",
         "wizard/delivery_note_template.xml",
         "wizard/sale_advance_payment_inv.xml",
-        'security/ir.access.csv',
     ],
     "demo": [
         "demo/res_partner_demo.xml",

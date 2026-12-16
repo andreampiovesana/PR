@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!--
     Copyright (c) 2019, Link IT Europe Srl
     @author: Matteo Bilotta <mbilotta@linkeurope.it>
@@ -18,7 +18,7 @@
                     role="alert"
                     invisible="not warning_message"
                 >
-                    <span class="oi" data-icon="warning" title="Warning!" />
+                    <span class="fa fa-warning" title="Warning!" />
                     <field name="warning_message" />
                 </p>
                 <div class="oe_title" invisible="error_message">

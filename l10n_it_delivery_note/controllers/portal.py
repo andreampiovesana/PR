@@ -1,6 +1,6 @@
 from odoo.exceptions import AccessError, MissingError
-from odoo.http import request, route
 from odoo.fields import Domain
+from odoo.http import request, route
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.addons.portal.controllers.portal import pager as portal_pager
@@ -8,30 +8,25 @@ from odoo.addons.portal.controllers.portal import pager as portal_pager
 
 class DNCustomerPortal(CustomerPortal):
     def _get_delivery_note_domain(self):
-        domain = [("state", "in", ["confirm", "invoiced", "done"])]
-        return domain
+        return Domain("state", "in", ["confirm", "invoiced", "done"])
 
-    def _prepare_home_portal_values(self, counters):
-        values = super()._prepare_home_portal_values(counters)
-        dn_count = (
-            request.env["stock.delivery.note"].search_count(
-                self._get_delivery_note_domain()
-            )
-            if request.env["stock.delivery.note"].has_access("read")
-            else 0
-        )
-        values["dn_count"] = dn_count
-        return values
+    def _prepare_portal_counter_values(self, counter):
+        if counter == "dn_count":
+            return "stock.delivery.note", self._get_delivery_note_domain(), "read"
+        return super()._prepare_portal_counter_values(counter)
 
     def _get_delivery_notes_searchbar_sortings(self):
         return {
-            "date": {"label": self.env._("Delivery Note Date"), "order": "date desc"},
-            "name": {"label": self.env._("Delivery Note #"), "order": "name"},
+            "date": {
+                "label": request.env._("Delivery Note Date"),
+                "order": "date desc",
+            },
+            "name": {"label": request.env._("Delivery Note #"), "order": "name"},
         }
 
     def _get_delivery_notes_searchbar_inputs(self):
         return {
-            "name": {"input": "name", "label": self.env._("Search in Description")},
+            "name": {"input": "name", "label": request.env._("Search in Description")},
         }
 
     def _prepare_my_delivery_notes_values(
@@ -61,13 +56,13 @@ class DNCustomerPortal(CustomerPortal):
         domain = self._get_delivery_note_domain()
 
         if date_begin and date_end:
-            domain += [("date", ">", date_begin), ("date", "<=", date_end)]
+            domain &= Domain([("date", ">", date_begin), ("date", "<=", date_end)])
 
         if search and search_in:
             search_domain = []
             if search_in == "name":
                 search_domain = Domain.OR([search_domain, [("name", "ilike", search)]])
-            domain += search_domain
+            domain &= Domain(search_domain)
 
         pager_values = portal_pager(
             url=url,

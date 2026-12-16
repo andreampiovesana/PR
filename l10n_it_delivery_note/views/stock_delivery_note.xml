@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!--
     Copyright (c) 2019, Link IT Europe Srl
     @author: Matteo Bilotta <mbilotta@linkeurope.it>
@@ -78,7 +78,7 @@
                             type="object"
                             class="oe_stat_button"
                             name="goto_sales"
-                            icon="edit_square"
+                            icon="fa-pencil-square-o"
                             invisible="not sale_count"
                         >
                             <field
@@ -127,7 +127,7 @@
                     >
                         <p class="text-center mb0">
                             <strong>
-                                <span class="oi" data-icon="warning" />
+                                <span class="fa fa-exclamation-triangle" />
                                 Warning!
                             </strong>
                             Inconsistent DN info in sale orders!
@@ -177,7 +177,7 @@
                                     name="update_transport_datetime"
                                     invisible="state == 'done'"
                                     class="btn-secondary"
-                                    icon="schedule"
+                                    icon="fa-clock-o"
                                     aria-label="Update to now"
                                     title="Update to now"
                                 />
@@ -292,6 +292,7 @@
                                     <field
                                         name="product_uom_id"
                                         groups="uom.group_uom"
+                                        widget="many2one_uom"
                                         options="{'no_create': True, 'no_open': True}"
                                     />
                                     <field
@@ -373,7 +374,7 @@
                                                 <field
                                                     name="product_uom_id"
                                                     groups="uom.group_uom"
-                                                    widget="selection"
+                                                    widget="many2one_uom"
                                                 />
                                             </div>
                                         </group>
@@ -416,7 +417,7 @@
                                         type="object"
                                         class="oe_button"
                                         name="goto"
-                                        icon="open_in_new"
+                                        icon="fa-external-link"
                                         aria-label="Open picking"
                                         title="Open picking"
                                     />
@@ -448,7 +449,7 @@
                                         type="object"
                                         name="goto_invoice"
                                         class="oe_button"
-                                        icon="open_in_new"
+                                        icon="fa-external-link"
                                         aria-label="Go to invoice"
                                         title="Go to invoice"
                                     />
@@ -621,6 +622,7 @@
 
     <record id="stock_delivery_note_action" model="ir.actions.act_window">
         <field name="name">Delivery Notes</field>
+        <field name="path">delivery-notes</field>
         <field name="res_model">stock.delivery.note</field>
         <field name="view_mode">list,form</field>
         <field
@@ -646,6 +648,7 @@
 
     <record id="stock_delivery_note_type_action" model="ir.actions.act_window">
         <field name="name">Delivery Note Types</field>
+        <field name="path">delivery-note-types</field>
         <field name="res_model">stock.delivery.note.type</field>
         <field name="view_mode">list,form</field>
     </record>

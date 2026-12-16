@@ -3,8 +3,11 @@
 # @author: Giuseppe Borruso <gborruso@dinamicheaziendali.it>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
+from collections import defaultdict
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Command
 
 DATE_FORMAT = "%d/%m/%Y"
 DATETIME_FORMAT = "%d/%m/%Y %H:%M:%S"
@@ -32,7 +35,7 @@ class StockDeliveryNoteLine(models.Model):
         return self.env.ref("uom.product_uom_unit", raise_if_not_found=False)
 
     delivery_note_id = fields.Many2one(
-        "stock.delivery.note", string="Delivery Note", required=True, ondelete="cascade"
+        "stock.delivery.note", required=True, ondelete="cascade"
     )
     company_id = fields.Many2one(
         "res.company",
@@ -46,15 +49,17 @@ class StockDeliveryNoteLine(models.Model):
     display_type = fields.Selection(
         LINE_DISPLAY_TYPES, string="Line type", default=False
     )
-    product_id = fields.Many2one("product.product", string="Product")
+    product_id = fields.Many2one("product.product")
     product_description = fields.Text(related="product_id.description_sale")
-    product_qty = fields.Float(
-        string="Quantity", digits="Product Unit of Measure", default=1.0
+    product_qty = fields.Float(string="Quantity", digits="Product Unit", default=1.0)
+    product_uom_id = fields.Many2one(
+        "uom.uom", string="UoM", default=lambda self: self._default_unit_uom()
     )
-    product_uom_id = fields.Many2one("uom.uom", string="UoM", default=_default_unit_uom)
     price_unit = fields.Float(string="Unit price", digits="Product Price")
     currency_id = fields.Many2one(
-        "res.currency", string="Currency", required=True, default=_default_currency
+        "res.currency",
+        required=True,
+        default=lambda self: self._default_currency(),
     )
     discount = fields.Float(digits="Discount")
     tax_ids = fields.Many2many("account.tax", string="Taxes")
@@ -90,7 +95,7 @@ class StockDeliveryNoteLine(models.Model):
     amount = fields.Monetary(compute="_compute_amount", store=True)
 
     _move_uniq = models.Constraint(
-        'unique(move_id)',
+        "UNIQUE(move_id)",
         "You cannot assign the same warehouse movement to different delivery notes!",
     )
 
@@ -146,6 +151,13 @@ class StockDeliveryNoteLine(models.Model):
             )
         return res
 
+    def _get_tax_amount_by_tax(self):
+        totals = defaultdict(float)
+        for line in self:
+            for tax_vals in line._get_taxed_amount().get("taxes", []):
+                totals[tax_vals["id"]] += tax_vals.get("amount", 0)
+        return totals
+
     @api.onchange("product_id")
     def _onchange_product_id(self):
         if self.product_id:
@@ -154,15 +166,6 @@ class StockDeliveryNoteLine(models.Model):
                 name += "\n" + self.product_id.description_sale
 
             self.name = name
-
-            product_uom_domain = [
-                ("id", "in", self.product_id._get_available_uoms().ids)
-            ]
-
-        else:
-            product_uom_domain = []
-
-        return {"domain": {"product_uom_id": product_uom_domain}}
 
     @api.model
     def _prepare_detail_lines(self, moves):
@@ -177,7 +180,7 @@ class StockDeliveryNoteLine(models.Model):
                 "name": name,
                 "product_id": move.product_id.id,
                 "product_qty": move.quantity,
-                "product_uom_id": move.uom_id.id,
+                "product_uom_id": move.product_id.uom_id.id,
             }
 
             if move.sale_line_id:
@@ -187,7 +190,7 @@ class StockDeliveryNoteLine(models.Model):
                 line["price_unit"] = order_line.price_unit
                 line["currency_id"] = order.currency_id.id
                 line["discount"] = order_line.discount
-                line["tax_ids"] = [(6, False, order_line.tax_ids.ids)]
+                line["tax_ids"] = [Command.set(order_line.tax_ids.ids)]
                 line["invoice_status"] = DOMAIN_INVOICE_STATUSES[1]
 
             lines.append(line)
@@ -205,7 +208,7 @@ class StockDeliveryNoteLine(models.Model):
                         "product_uom_id": False,
                         "price_unit": 0.0,
                         "discount": 0.0,
-                        "tax_ids": [(5, False, False)],
+                        "tax_ids": [Command.clear()],
                     }
                 )
         return super().create(vals_list)

@@ -5,6 +5,7 @@ from datetime import timedelta
 
 from lxml import etree
 
+from odoo.fields import Command
 from odoo.tests import Form, tagged
 
 from odoo.addons.l10n_it_edi.tests.common import TestItEdi
@@ -36,7 +37,7 @@ class TestEdiDeliveryNote(TestItEdi):
                         "is_storable": False,
                         "list_price": 100.0 * number,
                         "invoice_policy": "delivery",
-                        "taxes_id": [(6, 0, cls.default_tax.ids)],
+                        "taxes_id": [Command.set(cls.default_tax.ids)],
                     }
                     for number in (1, 2, 3)
                 ]
@@ -52,14 +53,12 @@ class TestEdiDeliveryNote(TestItEdi):
                 {
                     "partner_id": self.italian_partner_a.id,
                     "order_line": [
-                        (
-                            0,
-                            0,
+                        Command.create(
                             {
                                 "product_id": product.id,
                                 "product_uom_qty": quantity,
                                 "price_unit": product.list_price,
-                                "tax_id": [(6, 0, self.default_tax.ids)],
+                                "tax_ids": [Command.set(self.default_tax.ids)],
                             },
                         )
                         for product, quantity in lines

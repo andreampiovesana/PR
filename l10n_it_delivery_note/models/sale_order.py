@@ -2,6 +2,7 @@
 # @author: Matteo Bilotta <mbilotta@linkeurope.it>
 
 from odoo import api, fields, models
+from odoo.fields import Command, Domain
 
 from .stock_delivery_note import DOMAIN_DELIVERY_NOTE_STATES, DOMAIN_INVOICE_STATUSES
 
@@ -70,8 +71,9 @@ class SaleOrder(models.Model):
 
     def _assign_delivery_notes_invoices(self, invoice_ids):
         order_lines = self.mapped("order_line").filtered(
-            lambda order_line: order_line.is_invoiced
-            and order_line.delivery_note_line_ids
+            lambda order_line: (
+                order_line.is_invoiced and order_line.delivery_note_line_ids
+            )
         )
 
         delivery_note_lines = order_lines.mapped("delivery_note_line_ids").filtered(
@@ -112,7 +114,11 @@ class SaleOrder(models.Model):
                 if invoice_id in invoice_ids
             ]
             ready_delivery_note.write(
-                {"invoice_ids": [(4, invoice_id) for invoice_id in ready_invoice_ids]}
+                {
+                    "invoice_ids": [
+                        Command.link(invoice_id) for invoice_id in ready_invoice_ids
+                    ]
+                }
             )
 
         ready_delivery_notes._compute_invoice_status()
@@ -121,8 +127,8 @@ class SaleOrder(models.Model):
         invoices = self.env["account.move"].browse(invoice_ids)
         invoices.update_delivery_note_lines()
 
-    def _create_invoices(self, final=False, grouped=False):
-        invoice_ids = super()._create_invoices(final=final, grouped=grouped)
+    def _create_invoices(self, grouped=False, final=False):
+        invoice_ids = super()._create_invoices(grouped=grouped, final=final)
 
         self._assign_delivery_notes_invoices(invoice_ids.ids)
         self._generate_delivery_note_lines(invoice_ids.ids)
@@ -137,7 +143,7 @@ class SaleOrder(models.Model):
         action.update(kwargs)
 
         if len(delivery_notes) > 1:
-            action["domain"] = [("id", "in", delivery_notes.ids)]
+            action["domain"] = Domain("id", "in", delivery_notes.ids)
 
         elif len(delivery_notes) == 1:
             action["views"] = [

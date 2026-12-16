@@ -12,7 +12,7 @@ class StockLocation(models.Model):
     @api.model
     def get_virtual_locations_root(self):
         IrConfigParameter = self.env["ir.config_parameter"].sudo()
-        location_id = IrConfigParameter.get_str("stock.location.virtual_root")
+        location_id = IrConfigParameter.get_param("stock.location.virtual_root")
         if location_id:
             virtual_locations_root = self.browse(int(location_id)).exists()
 
@@ -21,7 +21,7 @@ class StockLocation(models.Model):
             virtual_locations_root = ResConfigSettings._default_virtual_locations_root()
 
             if virtual_locations_root:
-                IrConfigParameter.set_str(
+                IrConfigParameter.set_param(
                     "stock.location.virtual_root", virtual_locations_root.id
                 )
 

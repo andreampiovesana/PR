@@ -3,18 +3,10 @@
 # Copyright 2023 Simone Rubino - Aion Tech
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-import datetime
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
-
-from ..mixins.delivery_mixin import (
-    _default_volume_uom,
-    _default_weight_uom,
-    _domain_volume_uom,
-    _domain_weight_uom,
-)
-from ..mixins.picking_checker import ALLOWED_PICKING_STATES
+from odoo.fields import Command, Domain
 
 DATE_FORMAT = "%d/%m/%Y"
 DATETIME_FORMAT = "%d/%m/%Y %H:%M:%S"
@@ -51,13 +43,11 @@ class StockDeliveryNote(models.Model):
     ]
     _description = "Delivery Note"
     _order = "date DESC, id DESC"
+    _mail_post_access = "read"
     _check_company_auto = True
 
     def _default_company(self):
         return self.env.company
-
-    def _default_sender(self):
-        return self.env.company.partner_id
 
     def _default_type(self):
         return self.env["stock.delivery.note.type"].search(
@@ -67,18 +57,6 @@ class StockDeliveryNote(models.Model):
             ],
             limit=1,
         )
-
-    def _default_volume_uom(self):
-        return _default_volume_uom(self)
-
-    def _domain_volume_uom(self):
-        return _domain_volume_uom(self)
-
-    def _default_weight_uom(self):
-        return _default_weight_uom(self)
-
-    def _domain_weight_uom(self):
-        return _domain_weight_uom(self)
 
     active = fields.Boolean(default=True)
     name = fields.Char(
@@ -105,7 +83,7 @@ class StockDeliveryNote(models.Model):
     partner_sender_id = fields.Many2one(
         "res.partner",
         string="Sender",
-        default=_default_sender,
+        default=lambda self: self._default_company(),
         readonly=True,
         required=True,
         tracking=True,
@@ -129,11 +107,7 @@ class StockDeliveryNote(models.Model):
         domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
     )
 
-    carrier_id = fields.Many2one(
-        "res.partner",
-        string="Carrier",
-        tracking=True,
-    )
+    carrier_id = fields.Many2one("res.partner", tracking=True)
     delivery_method_id = fields.Many2one(
         "delivery.carrier",
         string="Delivery method",
@@ -143,8 +117,7 @@ class StockDeliveryNote(models.Model):
     date = fields.Date(copy=False)
     type_id = fields.Many2one(
         "stock.delivery.note.type",
-        string="Type",
-        default=_default_type,
+        default=lambda self: self._default_type(),
         readonly=True,
         required=True,
         index=True,
@@ -161,8 +134,7 @@ class StockDeliveryNote(models.Model):
     volume_uom_id = fields.Many2one(
         "uom.uom",
         string="Volume UoM",
-        default=_default_volume_uom,
-        domain=_domain_volume_uom,
+        default=lambda self: self._default_volume_uom(),
     )
     gross_weight = fields.Float(
         string="Gross weight",
@@ -173,8 +145,7 @@ class StockDeliveryNote(models.Model):
     gross_weight_uom_id = fields.Many2one(
         "uom.uom",
         string="Gross weight UoM",
-        default=_default_weight_uom,
-        domain=_domain_weight_uom,
+        default=lambda self: self._default_weight_uom(),
     )
     net_weight = fields.Float(
         string="Net weight",
@@ -185,8 +156,7 @@ class StockDeliveryNote(models.Model):
     net_weight_uom_id = fields.Many2one(
         "uom.uom",
         string="Net weight UoM",
-        default=_default_weight_uom,
-        domain=_domain_weight_uom,
+        default=lambda self: self._default_weight_uom(),
     )
 
     transport_condition_id = fields.Many2one(
@@ -283,7 +253,9 @@ class StockDeliveryNote(models.Model):
 
     can_change_number = fields.Boolean(compute="_compute_boolean_flags")
     show_product_information = fields.Boolean(compute="_compute_boolean_flags")
-    company_id = fields.Many2one("res.company", required=True, default=_default_company)
+    company_id = fields.Many2one(
+        "res.company", required=True, default=lambda self: self._default_company()
+    )
     show_discount = fields.Boolean(compute="_compute_show_discount")
 
     # Sync with delivery mixin fields
@@ -351,8 +323,7 @@ class StockDeliveryNote(models.Model):
     )
 
     _name_uniq = models.Constraint(
-        'unique(name, company_id)',
-        "The Delivery note must have unique numbers.",
+        "UNIQUE(name, company_id)", "The Delivery note must have unique numbers."
     )
 
     @api.depends("name", "partner_id", "partner_ref", "partner_id.display_name")
@@ -396,10 +367,12 @@ class StockDeliveryNote(models.Model):
     @api.depends("line_ids.amount", "line_ids.untaxed_amount")
     def _compute_amount_total(self):
         for sdn in self:
-            sdn.untaxed_amount_total = (
-                sum(line.untaxed_amount or 0.0 for line in sdn.line_ids) or 0.0
-            )
-            sdn.amount_total = sum(line.amount or 0.0 for line in sdn.line_ids) or 0.0
+            untaxed_total = total = 0
+            for dn_line in sdn.line_ids:
+                untaxed_total += dn_line.untaxed_amount
+                total += dn_line.amount
+            sdn.untaxed_amount_total = untaxed_total
+            sdn.amount_total = total
 
     def _compute_get_pickings(self):
         for note in self:
@@ -475,7 +448,7 @@ class StockDeliveryNote(models.Model):
             ga = sales.mapped("default_goods_appearance_id")
             tr = sales.mapped("default_transport_reason_id")
             tm = sales.mapped("default_transport_method_id")
-            note.sales_transport_check = all([len(x) < 2 for x in [tc, ga, tr, tm]])
+            note.sales_transport_check = all(len(x) < 2 for x in [tc, ga, tr, tm])
 
     def _compute_boolean_flags(self):
         can_change_number = self.env.user.has_group(
@@ -508,16 +481,6 @@ class StockDeliveryNote(models.Model):
                 sdn.company_id.display_ref_customer_dn_report
                 and any(line.sale_order_client_ref for line in sdn.line_ids)
             )
-
-    @api.onchange("picking_type")
-    def _onchange_picking_type(self):
-        if self.picking_type:
-            type_domain = [("code", "=", self.picking_type)]
-
-        else:
-            type_domain = []
-
-        return {"domain": {"type_id": type_domain}}
 
     @api.onchange("type_id")
     def _onchange_type(self):
@@ -553,19 +516,6 @@ class StockDeliveryNote(models.Model):
     @api.onchange("partner_id")
     def _onchange_partner(self):
         self.partner_shipping_id = self.partner_id
-
-        if self.partner_id:
-            pickings_picker_domain = [
-                ("delivery_note_id", "=", False),
-                ("state", "in", ALLOWED_PICKING_STATES),
-                ("picking_type_code", "=", self.picking_type),
-                ("partner_id", "=", self.partner_id.id),
-            ]
-
-        else:
-            pickings_picker_domain = [("id", "=", False)]
-
-        return {"domain": {"pickings_picker": pickings_picker_domain}}
 
     @api.onchange("partner_shipping_id")
     def _onchange_partner_shipping(self):
@@ -627,7 +577,7 @@ class StockDeliveryNote(models.Model):
 
             note.state = DOMAIN_DELIVERY_NOTE_STATES[1]
             if not note.date:
-                note.date = datetime.date.today()
+                note.date = fields.Date.context_today(note)
 
             if not note.name:
                 # Avoid duplicates
@@ -719,8 +669,9 @@ class StockDeliveryNote(models.Model):
         for delivery_note_id in self:
             if not delivery_note_id.sale_ids:
                 raise UserError(
-                    delivery_note_id.env._("%s hasn't sale order!")
-                    % delivery_note_id.display_name
+                    delivery_note_id.env._(
+                        "%s hasn't sale order!", delivery_note_id.display_name
+                    )
                 )
             if delivery_note_id.mapped("sale_ids.picking_ids").filtered(
                 lambda pick: pick.is_return_picking
@@ -728,31 +679,31 @@ class StockDeliveryNote(models.Model):
                 raise UserError(
                     delivery_note_id.env._(
                         "Sale orders related to %s have return! "
-                        "For invoicing, go to sale orders."
+                        "For invoicing, go to sale orders.",
+                        delivery_note_id.display_name,
                     )
-                    % delivery_note_id.display_name
                 )
             if delivery_note_id.invoice_status == "invoiced":
                 raise UserError(
-                    delivery_note_id.env._("%s is already invoiced!")
-                    % delivery_note_id.display_name
+                    delivery_note_id.env._(
+                        "%s is already invoiced!", delivery_note_id.display_name
+                    )
                 )
             if delivery_note_id.state == "draft":
                 raise UserError(
-                    delivery_note_id.env._("%s is in draft!")
-                    % delivery_note_id.display_name
+                    delivery_note_id.env._(
+                        "%s is in draft!", delivery_note_id.display_name
+                    )
                 )
             for line in delivery_note_id.line_ids:
                 if line.product_id.invoice_policy == "order":
                     raise UserError(
                         delivery_note_id.env._(
                             "In %(ddt_name)s there is %(product_name)s"
-                            " with invoicing policy 'order'"
+                            " with invoicing policy 'order'",
+                            ddt_name=delivery_note_id.display_name,
+                            product_name=line.product_id.name,
                         )
-                        % {
-                            "ddt_name": delivery_note_id.display_name,
-                            "product_name": line.product_id.name,
-                        }
                     )
 
     def _fix_quantities_to_invoice(self, lines, invoice_method):
@@ -794,11 +745,11 @@ class StockDeliveryNote(models.Model):
             if not sale_ids:
                 continue
             orders_lines = sale_ids.mapped("order_line").filtered(
-                lambda l: l.product_id  # noqa: E741
+                lambda l: l.product_id
             )
 
-            downpayment_lines = orders_lines.filtered(lambda l: l.is_downpayment)  # noqa: E741
-            invoiceable_lines = orders_lines.filtered(lambda l: l.is_invoiceable)  # noqa: E741
+            downpayment_lines = orders_lines.filtered(lambda l: l.is_downpayment)
+            invoiceable_lines = orders_lines.filtered(lambda l: l.is_invoiceable)
 
             cache = self._fix_quantities_to_invoice(
                 invoiceable_lines - downpayment_lines, invoice_method
@@ -807,10 +758,10 @@ class StockDeliveryNote(models.Model):
             for downpayment in downpayment_lines:
                 order = downpayment.order_id
                 order_lines = order.order_line.filtered(
-                    lambda l: l.product_id and not l.is_downpayment  # noqa: E741
+                    lambda l: l.product_id and not l.is_downpayment
                 )
 
-                if order_lines.filtered(lambda l: l.need_to_be_invoiced):  # noqa: E741
+                if order_lines.filtered(lambda l: l.need_to_be_invoiced):
                     cache[downpayment] = downpayment.fix_qty_to_invoice()
 
             invoice_ids = sale_ids.filtered(
@@ -833,7 +784,7 @@ class StockDeliveryNote(models.Model):
                 delivery_note.write(
                     {
                         "invoice_ids": [
-                            (4, invoice_id) for invoice_id in ready_invoice_ids
+                            Command.link(invoice_id) for invoice_id in ready_invoice_ids
                         ]
                     }
                 )
@@ -878,7 +829,7 @@ class StockDeliveryNote(models.Model):
         return f"Delivery Note - {self.name}"
 
     def update_transport_datetime(self):
-        self.transport_datetime = datetime.datetime.now()
+        self.transport_datetime = fields.Datetime.now()
 
     def goto(self, **kwargs):
         self.ensure_one()
@@ -899,7 +850,7 @@ class StockDeliveryNote(models.Model):
         action.update(kwargs)
 
         if len(sales) > 1:
-            action["domain"] = [("id", "in", sales.ids)]
+            action["domain"] = Domain("id", "in", sales.ids)
 
         elif len(sales) == 1:
             action["views"] = [(self.env.ref("sale.view_order_form").id, "form")]
@@ -917,7 +868,7 @@ class StockDeliveryNote(models.Model):
         moves = self.env["stock.move"].browse(move_ids)
         lines_vals = self.env["stock.delivery.note.line"]._prepare_detail_lines(moves)
 
-        self.write({"line_ids": [(0, False, vals) for vals in lines_vals]})
+        self.write({"line_ids": [Command.create(vals) for vals in lines_vals]})
 
     def _delete_detail_lines(self, move_ids):
         if not move_ids:
@@ -927,7 +878,7 @@ class StockDeliveryNote(models.Model):
             [("move_id", "in", move_ids)]
         )
 
-        self.write({"line_ids": [(2, line.id, False) for line in lines]})
+        self.write({"line_ids": [Command.delete(line.id) for line in lines]})
 
     def update_detail_lines(self):
         for note in self:

@@ -9,6 +9,7 @@
 from collections import defaultdict
 
 from odoo import fields, models
+from odoo.fields import Domain
 from odoo.tools import config
 
 from .stock_delivery_note import DATE_FORMAT, DOMAIN_INVOICE_STATUSES
@@ -40,7 +41,7 @@ class AccountInvoice(models.Model):
         action.update(kwargs)
 
         if len(delivery_notes) > 1:
-            action["domain"] = [("id", "in", delivery_notes.ids)]
+            action["domain"] = Domain("id", "in", delivery_notes.ids)
 
         elif len(delivery_notes) == 1:
             action["views"] = [
@@ -81,11 +82,11 @@ class AccountInvoice(models.Model):
         return {
             "sequence": sequence,
             "display_type": "line_note",
-            "name": self.env._("""Delivery Note "%(ddt_name)s" of %(ddt_date)s""")
-            % {
-                "ddt_name": delivery_note_id.name,
-                "ddt_date": delivery_note_id.date.strftime(DATE_FORMAT),
-            },
+            "name": self.env._(
+                """Delivery Note "%(ddt_name)s" of %(ddt_date)s""",
+                ddt_name=delivery_note_id.name,
+                ddt_date=delivery_note_id.date.strftime(DATE_FORMAT),
+            ),
             "note_dn": True,
             "delivery_note_id": delivery_note_id.id,
             "quantity": 0,
@@ -133,8 +134,7 @@ class AccountInvoice(models.Model):
                         "delivery_note_ids.line_ids"
                     ) & line.mapped("sale_line_ids.delivery_note_line_ids")
                     for delivery_note_id in delivery_note_line.filtered(
-                        lambda l: l.invoice_status  # noqa: E741
-                        == DOMAIN_INVOICE_STATUSES[2]
+                        lambda l: l.invoice_status == DOMAIN_INVOICE_STATUSES[2]
                     ).mapped("delivery_note_id"):
                         line.delivery_note_id = delivery_note_id.id
                         new_lines.append(
@@ -183,9 +183,7 @@ class AccountInvoice(models.Model):
 
     def _l10n_it_edi_get_values(self, pdf_values=None, extra_attachments=None):
         """Extend to add dati_ddt_list for delivery notes."""
-        values = super()._l10n_it_edi_get_values(
-            pdf_values=pdf_values, extra_attachments=extra_attachments
-        )
+        values = super()._l10n_it_edi_get_values(pdf_values, extra_attachments)
         values["dati_ddt_list"] = self._get_dati_ddt(values["base_lines"])
         if values["dati_ddt_list"] or not self._export_pickings_as_ddt():
             # Do not export the pickings of l10n_it_stock_ddt
@@ -230,8 +228,9 @@ class AccountInvoice(models.Model):
         )
         sale_lines = delivery_note.line_ids.sale_line_id
         return invoice_lines.filtered(
-            lambda line, dn=delivery_note: line.sale_line_ids & sale_lines
-            or line.delivery_note_id == dn
+            lambda line, dn=delivery_note: (
+                line.sale_line_ids & sale_lines or line.delivery_note_id == dn
+            )
         )
 
     def _get_dati_ddt(self, base_lines):

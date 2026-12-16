@@ -17,13 +17,13 @@ class StockPickingTransportMethod(models.Model):
     sequence = fields.Integer(index=True, default=10)
     name = fields.Char(
         string="Method name",
-        index=True,
+        index="trigram",
         required=True,
         translate=True,
     )
     note = fields.Html(string="Internal note")
 
     _name_uniq = models.Constraint(
-        'unique(name)',
+        "UNIQUE(name)",
         "This method of transport already exists!",
     )

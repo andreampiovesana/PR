@@ -22,7 +22,8 @@ class StockDeliveryNoteInvoiceWizard(models.TransientModel):
         return fields.Date.context_today(self)
 
     invoice_date = fields.Date(
-        string="Invoice/Bill Date", default=_get_default_invoice_date
+        string="Invoice/Bill Date",
+        default=lambda self: self._get_default_invoice_date(),
     )
     invoice_method = fields.Selection(
         [("dn", "Only DN"), ("service", "With Service")],

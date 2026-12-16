@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!--
     Copyright (c) 2019, Link IT Europe Srl
     @author: Matteo Bilotta <mbilotta@linkeurope.it>
@@ -14,7 +14,7 @@
                     type="object"
                     class="oe_stat_button"
                     name="goto_delivery_notes"
-                    icon="edit_square"
+                    icon="fa-pencil-square-o"
                     invisible="not delivery_note_count"
                 >
                     <field
