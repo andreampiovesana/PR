@@ -142,6 +142,7 @@ OCA/stock-logistics-workflow    stock_picking_sale_order_link                   
 OCA/stock-logistics-workflow    stock_production_lot_active                      # usato da oi_setup_all
 OCA/stock-logistics-workflow    stock_restrict_lot                               # usato da oi_setup_all
 OCA/timesheet                   hr_timesheet_begin_end                           # usato da oi_hr_timesheet, oi_import_hr_timesheet_xlsx
+OCA/timesheet                   hr_timesheet_time_control                        # richiesto da helpdesk_mgmt_timesheet (in 20.0 sostituisce project_timesheet_time_control)
 OCA/web                         web_chatter_position                             # usato da oi_setup_all, oi_setup_web
 OCA/web                         web_company_color                                # usato da oi_setup_all, oi_setup_web
 OCA/web                         web_dialog_size                                  # usato da oi_setup_all, oi_setup_web

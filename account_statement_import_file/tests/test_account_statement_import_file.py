@@ -4,11 +4,14 @@
 import base64
 
 from odoo.exceptions import UserError
-from odoo.tests import common
 from odoo.tools.misc import file_path
 
+from odoo.addons.base.tests.common import BaseCommon
 
-class TestAccountStatementImportFile(common.TransactionCase):
+
+class TestAccountStatementImportFile(BaseCommon):
+    _test_user_groups = None
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

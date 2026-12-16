@@ -138,6 +138,20 @@ class TestStockRequestKit(TransactionCase):
         self._validate(request.picking_ids, {self.can: 12}, backorder=False)
         self._assert_qtys(request, "done", 1, 0, 2)
 
+    def test_fractional_kit(self):
+        request = self._request(self.pack, 0.5)
+        self._assert_qtys(request, "open", 0, 0.5, 0)
+        self._validate(request.picking_ids, {self.can: 6})
+        self._assert_qtys(request, "done", 0.5, 0, 0)
+
+    def test_fractional_kit_partial(self):
+        request = self._request(self.pack, 2.5)
+        picking = request.picking_ids
+        self._validate(picking, {self.can: 24})
+        self._assert_qtys(request, "open", 2, 0.5, 0)
+        self._validate(picking.backorder_ids, {self.can: 6})
+        self._assert_qtys(request, "done", 2.5, 0, 0)
+
     def test_kit_bom_changed(self):
         request = self._request(self.pack, 3)
         self.pack.bom_ids.active = False

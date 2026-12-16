@@ -85,10 +85,10 @@ Administrators are also Auditlog Managers.
 Known issues / Roadmap
 ======================
 
-   -  log only operations triggered by some users (currently it logs all
-      users)
-   -  log read operations does not work on all data models, need
-      investigation
+   - log only operations triggered by some users (currently it logs all
+     users)
+   - log read operations does not work on all data models, need
+     investigation
 
 Bug Tracker
 ===========
@@ -111,41 +111,41 @@ Authors
 Contributors
 ------------
 
--  Sebastien Alix <sebastien.alix@camptocamp.com>
+- Sebastien Alix <sebastien.alix@camptocamp.com>
 
--  Holger Brunn <hbrunn@therp.nl>
+- Holger Brunn <hbrunn@therp.nl>
 
--  Holden Rehg <holdenrehg@gmail.com>
+- Holden Rehg <holdenrehg@gmail.com>
 
--  Eric Lembregts <eric@lembregts.eu>
+- Eric Lembregts <eric@lembregts.eu>
 
--  Pieter Paulussen <pieter.paulussen@me.com>
+- Pieter Paulussen <pieter.paulussen@me.com>
 
--  Alan Ramos <alan.ramos@jarsa.com.mx>
+- Alan Ramos <alan.ramos@jarsa.com.mx>
 
--  Stefan Rijnhart <stefan@opener.amsterdam>
+- Stefan Rijnhart <stefan@opener.amsterdam>
 
--  Bhavesh Odedra <bodedra@opensourceintegrators.com>
+- Bhavesh Odedra <bodedra@opensourceintegrators.com>
 
--  Hardik Suthar <hsuthar@opensourceintegrators.com>
+- Hardik Suthar <hsuthar@opensourceintegrators.com>
 
--  Kitti U. <kittiu@ecosoft.co.th>
+- Kitti U. <kittiu@ecosoft.co.th>
 
--  Bogdan Valentin Gabor <valentin.gabor@bt-group.com>
+- Bogdan Valentin Gabor <valentin.gabor@bt-group.com>
 
--  Dennis Sluijk d.sluijk@onestein.nl
+- Dennis Sluijk d.sluijk@onestein.nl
 
--  Adam Heinz <adam.heinz@metricwise.com>
+- Adam Heinz <adam.heinz@metricwise.com>
 
--  `OERP Canada <https://www.oerp.ca/>`__:
+- `OERP Canada <https://www.oerp.ca/>`__:
 
-   -  Hembert Iregui <<hi@oerp.ca>
+  - Hembert Iregui <<hi@oerp.ca>
 
 Other credits
 -------------
 
--  Icon: built with different icons from the `Oxygen
-   theme <https://en.wikipedia.org/wiki/Oxygen_Project>`__ (LGPL)
+- Icon: built with different icons from the `Oxygen
+  theme <https://en.wikipedia.org/wiki/Oxygen_Project>`__ (LGPL)
 
 Maintainers
 -----------

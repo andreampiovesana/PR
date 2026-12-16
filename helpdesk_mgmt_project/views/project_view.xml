@@ -73,4 +73,32 @@
             </xpath>
         </field>
     </record>
+    <record id="project_embedded_action_helpdesk_tickets" model="ir.embedded.actions">
+        <field name="parent_res_model">project.project</field>
+        <field name="sequence" eval="75" />
+        <field name="name">Tickets</field>
+        <field
+            name="parent_action_id"
+            ref="project.act_project_project_2_project_task_all"
+        />
+        <field name="python_method">action_open_helpdesk_tickets</field>
+        <field
+            name="groups_ids"
+            eval="[Command.link(ref('helpdesk_mgmt.group_helpdesk_user_own'))]"
+        />
+    </record>
+    <record
+        id="project_embedded_action_helpdesk_tickets_dashboard"
+        model="ir.embedded.actions"
+    >
+        <field name="parent_res_model">project.project</field>
+        <field name="sequence" eval="75" />
+        <field name="name">Tickets</field>
+        <field name="parent_action_id" ref="project.project_update_all_action" />
+        <field name="python_method">action_open_helpdesk_tickets</field>
+        <field
+            name="groups_ids"
+            eval="[Command.link(ref('helpdesk_mgmt.group_helpdesk_user_own'))]"
+        />
+    </record>
 </odoo>

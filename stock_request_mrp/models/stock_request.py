@@ -113,10 +113,17 @@ class StockRequest(models.Model):
             )
         if not ratios:
             return super()._get_allocation_qtys()
-        # A partial kit does not count: keep only complete kits.
-        done_kits, fulfilled_kits, reached_kits = (
-            min(ratio[i] for ratio in ratios) // 1 for i in range(3)
-        )
+        kit_uom = self.product_id.uom_id
+
+        def kits(i):
+            qty = min(ratio[i] for ratio in ratios)
+            # A partial kit does not count unless it completes the request, as
+            # Odoo takes the ordered quantity of a kit when all its moves are done.
+            if kit_uom.compare(qty, self.product_qty) >= 0:
+                return qty
+            return qty // 1
+
+        done_kits, fulfilled_kits, reached_kits = (kits(i) for i in range(3))
         return done_kits, fulfilled_kits, max(reached_kits - fulfilled_kits, 0.0)
 
     def action_view_mrp_production(self):
