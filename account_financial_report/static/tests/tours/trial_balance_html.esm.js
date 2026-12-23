@@ -19,30 +19,22 @@ const tickCheckbox = (name) => ({
     run: "click",
 });
 
-const openReport = () => [
+const openReport = (rowsTrigger = "table tbody td") => [
     {
-        content: "Open the HTML report from the wizard",
+        content: "Open the report view from the wizard",
         trigger: "button[name=button_export_html]",
         run: "click",
     },
     {
-        content: "The report table is rendered in the iframe",
-        trigger: ":iframe .act_as_table",
+        content: "The report view is rendered",
+        trigger: rowsTrigger,
     },
 ];
 
-const checkLinksAndExport = () => [
+const exportXlsx = () => [
     {
-        content: "Core links the rows to their form",
-        trigger: ":iframe a > [res-id][res-model][view-type]",
-    },
-    {
-        content: "The module links the amounts to the journal items",
-        trigger: ":iframe a > [res-model][domain]",
-    },
-    {
-        content: "Export button added by the module",
-        trigger: ".o_action button:contains(Export)",
+        content: "Export the report to XLSX",
+        trigger: "button[title='Export XLSX']",
         run: "click",
     },
     {
@@ -51,15 +43,15 @@ const checkLinksAndExport = () => [
     },
 ];
 
-const openJournalItems = () => [
+const openLinkedRecords = (target) => [
     {
-        content: "Open the journal items behind an amount",
-        trigger: ":iframe a > [res-model][domain]",
+        content: "Open the records behind a value of the report",
+        trigger: "table tbody td button.btn-link",
         run: "click",
     },
     {
-        content: "Journal items list is open",
-        trigger: ".o_list_view",
+        content: "The linked records are open",
+        trigger: target,
     },
 ];
 
@@ -72,8 +64,30 @@ addTour("trial_balance_html", [
     ...pickDateRange(),
     tickCheckbox("show_hierarchy"),
     ...openReport(),
-    ...checkLinksAndExport(),
-    ...openJournalItems(),
+    {
+        content: "Open the account sidebar",
+        trigger: "button:contains(Accounts)",
+        run: "click",
+    },
+    {
+        content: "Search an account in the sidebar",
+        trigger: "input[type=search][placeholder^='Search accounts']",
+        run: "edit Tour",
+    },
+    {
+        content: "The sidebar lists the parent account",
+        trigger: ".o_account_sidebar_link",
+    },
+    ...exportXlsx(),
+    {
+        content: "Open the parent account of the hierarchy",
+        trigger: "table td button.btn-link:contains(Tour parent)",
+        run: "click",
+    },
+    {
+        content: "The account form opens",
+        trigger: ".o_form_view",
+    },
 ]);
 
 addTour("trial_balance_analytic_html", [
@@ -91,78 +105,39 @@ addTour("trial_balance_analytic_html", [
     ...openReport(),
     {
         content: "The analytic account is a section of the report",
-        trigger: ":iframe span:contains(Tour analytic)",
+        trigger: "details:contains(Tour analytic)",
     },
-    {
-        content: "Export button added by the module",
-        trigger: ".o_action button:contains(Export)",
-        run: "click",
-    },
-    {
-        content: "No error dialog after the export",
-        trigger: "body:not(:has(.o_error_dialog))",
-    },
+    ...exportXlsx(),
 ]);
 
 addTour("general_ledger_html", [
     ...openReport(),
-    ...checkLinksAndExport(),
-    ...openJournalItems(),
+    ...exportXlsx(),
+    ...openLinkedRecords(".o_list_view, .o_form_view"),
 ]);
 
-addTour("journal_ledger_html", [
-    ...pickDateRange(),
-    ...openReport(),
-    {
-        content: "Export button added by the module",
-        trigger: ".o_action button:contains(Export)",
-        run: "click",
-    },
-    {
-        content: "No error dialog after the export",
-        trigger: "body:not(:has(.o_error_dialog))",
-    },
-]);
+addTour("journal_ledger_html", [...pickDateRange(), ...openReport(), ...exportXlsx()]);
 
 addTour("open_items_html", [
     tickCheckbox("receivable_accounts_only"),
     ...openReport(),
-    {
-        content: "Core links the rows to their form",
-        trigger: ":iframe a > [res-id][res-model][view-type]",
-    },
-    {
-        content: "Open the form behind a row",
-        trigger: ":iframe a > [res-id][res-model][view-type]",
-        run: "click",
-    },
-    {
-        content: "The form opens",
-        trigger: ".o_form_view",
-    },
+    ...exportXlsx(),
+    ...openLinkedRecords(".o_form_view, .o_list_view"),
 ]);
 
 addTour("aged_partner_balance_html", [
     tickCheckbox("receivable_accounts_only"),
     tickCheckbox("show_move_line_details"),
     ...openReport(),
-    ...checkLinksAndExport(),
-    ...openJournalItems(),
+    ...exportXlsx(),
+    ...openLinkedRecords(".o_list_view, .o_form_view"),
 ]);
 
 addTour("vat_report_html", [
     ...pickDateRange(),
     tickCheckbox("tax_detail"),
-    ...openReport(),
-    {
-        content: "Export button added by the module",
-        trigger: ".o_action button:contains(Export)",
-        run: "click",
-    },
-    {
-        content: "No error dialog after the export",
-        trigger: "body:not(:has(.o_error_dialog))",
-    },
+    ...openReport("button[title='Export XLSX']"),
+    ...exportXlsx(),
 ]);
 
 addTour("vat_report_taxgroups_html", [
@@ -174,11 +149,7 @@ addTour("vat_report_taxgroups_html", [
     },
     tickCheckbox("tax_detail"),
     ...openReport(),
-    {
-        content: "The module links the tax amounts to the journal items",
-        trigger: ":iframe a > [res-model='account.move.line'][domain]",
-    },
-    ...openJournalItems(),
+    ...openLinkedRecords(".o_list_view"),
 ]);
 
 addTour("age_report_configuration", [

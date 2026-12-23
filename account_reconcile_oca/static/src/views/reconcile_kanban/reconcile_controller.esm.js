@@ -1,17 +1,18 @@
-import {onWillStart, proxy} from "@odoo/owl";
-import {render, useSubEnv} from "@web/owl2/utils";
+import {onWillStart, proxy, useScope} from "@odoo/owl";
 import {useBus, useService} from "@web/core/utils/hooks";
 import {KanbanController} from "@web/views/kanban/kanban_controller";
 import {View} from "@web/views/view";
 import {formatMonetary} from "@web/views/fields/formatters";
 import {router} from "@web/core/browser/router";
 import {useSetupAction} from "@web/search/action_hook";
+import {useSubEnv} from "@web/owl2/utils";
 
 export class ReconcileController extends KanbanController {
     setup() {
         super.setup();
         this.initialLoad = true;
         this.selectedRecordIndex = -1;
+        this.scope = useScope();
         this.state = proxy({
             selectedRecordId: this.props.state?.selectedRecordId,
             journalBalance: 0,
@@ -78,7 +79,7 @@ export class ReconcileController extends KanbanController {
             onClose: async () => {
                 await this.model.root.load();
                 await this.updateJournalInfo();
-                render(this, true);
+                this.scope.render(true);
             },
         });
     }
@@ -122,7 +123,8 @@ export class ReconcileController extends KanbanController {
         } else if (record === undefined) {
             var candidates = this.model.root.records.filter(
                 (modelRecord) =>
-                    !modelRecord.data.is_reconciled || modelRecord.data.to_check
+                    !modelRecord.data.is_reconciled ||
+                    ["todo", "anomaly"].includes(modelRecord.data.review_state)
             );
             if (candidates.length === 0) {
                 candidates = this.model.root.records;
@@ -145,7 +147,7 @@ export class ReconcileController extends KanbanController {
                     useSaveErrorDialog: true,
                 });
                 await this.model.root.load();
-                render(this, true);
+                await this.scope.render(true);
             }
         }
         if (!this.state.selectedRecordId || this.state.selectedRecordId !== resId) {

@@ -19,3 +19,21 @@ and the reconcile models of the journal are available as buttons.
 Access *Invoicing > Accounting > Reconcile*. All the possible
 reconcile options will show and you will be able to reconcile properly.
 You can access the same widget from accounts and Partners.
+
+## Early payment discounts
+
+Early payment discounts (cash discounts) defined on payment terms are applied
+automatically:
+
+- When the statement line is automatically matched with the journal item of an
+  invoice and its amount is exactly the discounted amount, before the discount date.
+- When you manually add the journal item of an invoice and the amount left on the
+  statement line is exactly its discounted amount, before its discount date.
+
+The invoices are then fully paid and the discount lines (discount and tax reduction,
+depending on the payment term configuration) are generated on the early payment
+discount accounts of the company, as done by the Register Payment wizard. These
+accounts must be set in Invoicing / Configuration / Settings / Default Accounts.
+
+The discount only applies to the first payment of an invoice: a partial payment
+never gets a prorated discount.

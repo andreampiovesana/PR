@@ -1,6 +1,5 @@
 import {FetchRecordError} from "@web/model/relational_model/errors";
 import {FormController} from "@web/views/form/form_controller";
-import {render} from "@web/owl2/utils";
 import {useService} from "@web/core/utils/hooks";
 import {useViewButtons} from "@web/views/view_button/view_button_hook";
 
@@ -19,9 +18,8 @@ export class ReconcileFormController extends FormController {
         return this.env.config.getDisplayName();
     }
     async reloadFormController() {
-        var is_reconciled = this.model.root.data.is_reconciled;
+        const {is_reconciled, review_state, journalId} = this.model.root.data;
         var forceRefresh = false;
-        const journalId = this.model.root.data.journal_id;
         try {
             await this.model.root.load();
         } catch (e) {
@@ -32,14 +30,18 @@ export class ReconcileFormController extends FormController {
                 throw e;
             }
         }
+        const parentController = this.env.parentController;
+        const data = this.model.root.data;
         if (
-            this.env.parentController &&
-            (forceRefresh || (!is_reconciled && this.model.root.data.is_reconciled))
+            parentController &&
+            (forceRefresh ||
+                is_reconciled !== data.is_reconciled ||
+                review_state !== data.review_state)
         ) {
             // We will update the parent controller every time we reload the form.
-            await this.env.parentController.model.root.load();
-            render(this.env.parentController, true);
-            if (journalId) {
+            await parentController.model.root.load();
+            await parentController.scope.render(true);
+            if (journalId && !is_reconciled && data.is_reconciled) {
                 // This only happens when we press the reconcile button for showing rainbow man
                 // Should not affect if we are in the reconcile view
                 const message = await this.orm.call(
@@ -48,11 +50,11 @@ export class ReconcileFormController extends FormController {
                     [[journalId.id]]
                 );
                 if (message) {
-                    this.env.parentController.setRainbowMan(message);
+                    parentController.setRainbowMan(message);
                 }
             }
             // Refreshing
-            this.env.parentController.selectRecord();
+            await parentController.selectRecord();
         }
     }
 }
